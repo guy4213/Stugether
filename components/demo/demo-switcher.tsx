@@ -38,6 +38,10 @@ export function DemoSwitcher() {
     });
   }
 
+  // A room and a private chat keep their message box at the bottom: step
+  // aside there entirely (QA 14.11.2026 — it covered the composer).
+  if (/^\/(rooms|messages)\/[^/]+/.test(pathname)) return null;
+
   return (
     <button
       type="button"
@@ -47,19 +51,19 @@ export function DemoSwitcher() {
       disabled={pending}
       title={on ? "לחצו למעבר למצב רגיל" : "לחצו למעבר למצב דמו"}
       className={cn(
-        // A private chat keeps its message box at the bottom on phones: step aside.
-        pathname.startsWith("/messages/") && "max-lg:hidden",
-        "fixed start-4 bottom-4 z-50 flex h-11 items-center gap-2 rounded-full px-4 text-sm font-bold shadow-[0_10px_24px_-10px_rgba(15,27,51,.55)] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-70 max-lg:bottom-[calc(76px+env(safe-area-inset-bottom))]",
+        "fixed start-4 bottom-4 z-50 flex h-11 items-center gap-2 rounded-full text-sm font-bold shadow-[0_10px_24px_-10px_rgba(15,27,51,.55)] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-70 max-lg:bottom-[calc(76px+env(safe-area-inset-bottom))]",
         on
-          ? "bg-violet text-white hover:brightness-110"
-          : "border border-border bg-white text-foreground hover:bg-surface-2",
+          ? "bg-violet px-4 text-white hover:brightness-110"
+          : // Regular mode: a small round icon, so it doesn't cover content.
+            "w-11 justify-center border border-border bg-white/90 text-muted-foreground backdrop-blur hover:bg-surface-2 hover:text-foreground",
       )}
     >
       <PaletteIcon className="size-4" aria-hidden />
-      {on ? "מצב דמו" : "מצב רגיל"}
+      <span className={cn(!on && "sr-only")}>{on ? "מצב דמו" : "מצב רגיל"}</span>
       <span
         aria-hidden
         className={cn(
+          !on && "hidden",
           "relative h-5 w-9 rounded-full transition-colors",
           on ? "bg-white/35" : "bg-switch-off",
         )}

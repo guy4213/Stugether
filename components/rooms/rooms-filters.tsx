@@ -60,7 +60,13 @@ export function RoomsFilters({ courses }: { courses: { id: string; name: string 
 
   return (
     <div className="flex flex-col gap-3 rounded-[22px] bg-card p-3 shadow-card lg:flex-row lg:items-center lg:gap-4 lg:p-[13px]">
-      <div className="flex gap-2.5" role="group" aria-label="תצוגה">
+      {/* Four views don't fit a phone: the row scrolls sideways instead of
+          widening the page (QA 14.11.2026). */}
+      <div
+        className="-mx-3 flex min-w-0 shrink-0 snap-x [scrollbar-width:none] gap-2 overflow-x-auto px-3 sm:gap-2.5 lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden"
+        role="group"
+        aria-label="תצוגה"
+      >
         {VIEWS.map((v) => (
           <button
             key={v.id}
@@ -68,7 +74,7 @@ export function RoomsFilters({ courses }: { courses: { id: string; name: string 
             aria-pressed={view === v.id}
             onClick={() => setParam("view", v.id)}
             className={cn(
-              "h-[50px] shrink-0 rounded-full px-5 text-[15px] transition-colors sm:px-6",
+              "h-11 shrink-0 snap-start rounded-full px-4 text-sm whitespace-nowrap transition-colors sm:h-[50px] sm:px-6 sm:text-[15px]",
               view === v.id
                 ? "bg-linear-to-b from-primary to-primary-strong font-bold text-white shadow-glow-blue"
                 : "border border-border bg-white font-medium text-foreground hover:border-primary-line",

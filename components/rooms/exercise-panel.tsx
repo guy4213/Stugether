@@ -253,7 +253,9 @@ export function ExercisePanel({
           role="toolbar"
           aria-label="כלי הלוח"
           aria-orientation="vertical"
-          className="absolute end-4 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-2 rounded-[10px] bg-surface-2 p-1.5 shadow-soft sm:end-6"
+          // Never taller than the board: on a phone the board is shorter than
+          // the nine tools, and the bar covered the header (QA 14.11.2026).
+          className="absolute end-4 top-1/2 z-20 flex max-h-[calc(100%-1rem)] -translate-y-1/2 [scrollbar-width:none] flex-col items-center gap-2 overflow-y-auto rounded-[10px] bg-surface-2 p-1.5 shadow-soft *:shrink-0 sm:end-6 [&::-webkit-scrollbar]:hidden"
         >
           {TOOLS.map((t) => (
             <button
