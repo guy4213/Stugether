@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "StuGether — לומדים ביחד",
 };
 
-// Landing page per Landing.dc.html. Signed-in visitors get "to dashboard"
+// Landing page (2026-11 design kit, assets in public/landing). Signed-in visitors get "to dashboard"
 // CTAs instead of sign-up/login.
 export default async function HomePage() {
   const isAuthed = (await getCurrentUser()) !== null;
