@@ -20,7 +20,8 @@ export function AvatarStack({
   people: StackPerson[];
   max?: number;
   total?: number;
-  size?: "sm" | "md" | "lg";
+  /** "card" / "match": the course page (30 / 32px, 2.5px border, -10px). */
+  size?: "sm" | "md" | "lg" | "card" | "match";
   borderClassName?: string;
   className?: string;
 }) {
@@ -30,6 +31,8 @@ export function AvatarStack({
     sm: "size-[26px] text-[10px] -ms-2 first:ms-0 border-2",
     md: "size-7 text-[10px] -ms-2 first:ms-0 border-2",
     lg: "size-9 text-[13px] -ms-2.5 first:ms-0 border-3",
+    card: "size-[30px] text-[10px] -ms-2.5 first:ms-0 border-[2.5px]",
+    match: "size-8 text-[11px] -ms-2.5 first:ms-0 border-[2.5px]",
   }[size];
 
   if (shown.length === 0) return null;

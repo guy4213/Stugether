@@ -13,8 +13,11 @@ import { rsvpSessionAction } from "@/lib/rooms/session-actions";
 import { relativeTimeHe, timeHe } from "@/lib/ui/format";
 import type { RoomCardData } from "@/lib/rooms/directory-queries";
 
-const PRIMARY_BTN =
+const BASE_BTN =
   "inline-flex h-[42px] items-center justify-center shrink-0 gap-2 rounded-full px-5 text-[15px] whitespace-nowrap font-bold transition-colors disabled:opacity-60";
+// The course page card (Figma "עמוד קורס פנימי").
+const COURSE_BTN =
+  "inline-flex items-center justify-center shrink-0 gap-[8.72px] rounded-full px-[19.6px] py-[9.8px] text-[16.36px] leading-tight whitespace-nowrap font-bold transition-colors disabled:opacity-60 [&_.lucide-arrow-left]:size-3 [&_.lucide-bell]:size-3.5 [&.bg-white]:font-semibold";
 
 function StatusPill({ room }: { room: RoomCardData }) {
   const base = "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold";
@@ -52,7 +55,8 @@ function StatusPill({ room }: { room: RoomCardData }) {
   }
 }
 
-function RoomAction({ room }: { room: RoomCardData }) {
+function RoomAction({ room, course = false }: { room: RoomCardData; course?: boolean }) {
+  const PRIMARY_BTN = course ? COURSE_BTN : BASE_BTN;
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [watching, setWatching] = useState(room.watching);
@@ -147,8 +151,156 @@ function RoomAction({ room }: { room: RoomCardData }) {
   );
 }
 
-// A room on the rooms page (Figma "כרטיסיות טאב חדרי לימוד").
-export function RoomCard({ room }: { room: RoomCardData }) {
+// A room on the course page (Figma "עמוד קורס פנימי"): the course as a chip,
+// "פעיל" / "החדר מלא" only, a blue border on the selected card and a gray one
+// on hover, and a name + match tooltip on each participant.
+function CourseRoomCard({
+  room,
+  selected,
+  matchById,
+}: {
+  room: RoomCardData;
+  selected: boolean;
+  matchById: Record<string, number>;
+}) {
+  const title = room.topic ?? room.name;
+  const goal = room.session?.note ?? (room.topic ? room.name : null);
+  const time = room.session
+    ? `${timeHe(room.session.startsAt)}-${timeHe(room.session.endsAt)}`
+    : null;
+  const extra = Math.max(0, room.memberCount - room.people.length);
+  const badge =
+    "inline-flex items-center gap-[6.5px] rounded-full px-[10.9px] py-[3.27px] text-[13.09px] leading-normal whitespace-nowrap";
+
+  return (
+    <article
+      className={cn(
+        "flex h-[294px] flex-col rounded-[23.7px] border-[1.56px] bg-white px-[31.6px] pt-[27.9px] pb-10 shadow-cp-card transition-colors",
+        selected
+          ? "border-primary"
+          : "border-transparent focus-within:border-cp-hover hover:border-cp-hover",
+      )}
+    >
+      <div className="flex items-center justify-between gap-3">
+        {room.courseName && (
+          <span className={cn(badge, "min-w-0 truncate bg-cp-bg font-medium text-primary")}>
+            {room.courseName}
+          </span>
+        )}
+        {room.status === "live" && (
+          <span className={cn(badge, "ms-auto bg-cp-green-tint font-bold text-cp-green")}>
+            <span className="size-[6.5px] rounded-full bg-current" aria-hidden />
+            פעיל
+          </span>
+        )}
+        {room.status === "full" && (
+          <span className={cn(badge, "ms-auto bg-cp-full font-medium text-cp-muted-2")}>
+            <span className="size-[6.5px] rounded-full bg-current" aria-hidden />
+            החדר מלא
+          </span>
+        )}
+      </div>
+
+      <div className="flex min-w-0 flex-col items-start gap-[4.36px] pt-[19.6px] pb-6">
+        <span className="text-[13.09px] font-medium text-cp-muted-2">נושא המפגש</span>
+        <h3 className="max-w-full truncate text-[21.8px] font-bold text-cp-text">
+          {room.isMember ? (
+            <Link prefetch={false} href={`/rooms/${room.id}`} className="hover:text-primary">
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
+        </h3>
+        {goal && (
+          <p className="flex max-w-full items-center gap-[6.5px] text-[14.18px] text-cp-text">
+            <TargetIcon className="size-[15px] shrink-0 text-primary" aria-hidden />
+            <span className="truncate">
+              <span className="font-medium">מטרת המפגש:</span> {goal}
+            </span>
+          </p>
+        )}
+        {time && (
+          <p className="flex items-center gap-[6.5px] text-[14.18px] text-cp-text">
+            <ClockIcon className="size-[13px] shrink-0 text-primary" aria-hidden />
+            <span dir="ltr">{time}</span>
+          </p>
+        )}
+      </div>
+
+      <div className="mt-auto flex items-center justify-between gap-3 border-t-[1.09px] border-cp-line pt-[17.45px]">
+        <ul className="flex items-center" aria-label={`${room.memberCount} משתתפים`}>
+          {room.people.slice(0, 4).map((p) => (
+            <li
+              key={p.id}
+              className="group/p relative -ms-[8.72px] first:ms-0 focus-within:z-10 hover:z-10"
+            >
+              <span
+                tabIndex={0}
+                aria-describedby={`tip-${room.id}-${p.id}`}
+                className="block rounded-full outline-none"
+              >
+                <PersonAvatar
+                  id={p.id}
+                  name={p.name}
+                  avatarPath={p.avatarPath}
+                  className="size-[34.9px] text-[11px] transition-all group-focus-within/p:size-[43.74px] group-focus-within/p:ring-2 group-focus-within/p:ring-primary group-hover/p:size-[43.74px] group-hover/p:ring-2 group-hover/p:ring-primary"
+                />
+              </span>
+              <span
+                id={`tip-${room.id}-${p.id}`}
+                role="tooltip"
+                className="pointer-events-none invisible absolute start-1/2 bottom-full z-20 flex flex-col items-center pb-1.5 opacity-0 transition-opacity group-focus-within/p:visible group-focus-within/p:opacity-100 group-hover/p:visible group-hover/p:opacity-100 ltr:-translate-x-1/2 rtl:translate-x-1/2"
+              >
+                <span className="flex items-center gap-2 rounded-[10px] bg-cp-tooltip py-[7px] ps-3 pe-2 shadow-cp-tooltip">
+                  <span className="text-[13px] font-semibold whitespace-nowrap text-white">
+                    {p.name}
+                  </span>
+                  {matchById[p.id] !== undefined && (
+                    <span className="rounded-full bg-cp-match-soft px-[7px] py-px text-xs font-bold text-primary">
+                      {matchById[p.id]}%
+                    </span>
+                  )}
+                </span>
+                <span
+                  aria-hidden
+                  className="h-1.5 w-3 bg-cp-tooltip [clip-path:polygon(0_0,100%_0,50%_100%)]"
+                />
+              </span>
+            </li>
+          ))}
+          {extra > 0 && (
+            <li className="-ms-[8.72px] flex size-[34.9px] items-center justify-center rounded-full border-2 border-white bg-violet-soft text-[11px] font-bold text-violet">
+              +{extra}
+            </li>
+          )}
+        </ul>
+        <RoomAction room={room} course />
+      </div>
+    </article>
+  );
+}
+
+// A room card. "directory" = the rooms page (Figma "כרטיסיות טאב חדרי
+// לימוד"); "course" = the course page (Figma "עמוד קורס פנימי").
+export function RoomCard({
+  room,
+  variant = "directory",
+  selected = false,
+  matchById = {},
+}: {
+  room: RoomCardData;
+  variant?: "directory" | "course";
+  selected?: boolean;
+  matchById?: Record<string, number>;
+}) {
+  if (variant === "course") {
+    return <CourseRoomCard room={room} selected={selected} matchById={matchById} />;
+  }
+  return <DirectoryRoomCard room={room} />;
+}
+
+function DirectoryRoomCard({ room }: { room: RoomCardData }) {
   const title = room.topic ?? room.name;
   const goal = room.session?.note ?? (room.topic ? room.name : null);
   const time = room.session

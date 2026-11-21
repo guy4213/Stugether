@@ -1198,6 +1198,7 @@ export function demoCourseDetail(scenario: DemoScenario, courseId: string): Cour
       : null,
     isEnrolled,
     isFavorite: demoCatalog(scenario).favoriteIds.includes(courseId),
+    isCompleted: !!enrollment?.completed_at,
     progressPercent: enrollment?.progress_percent ?? 0,
     studentCount: studentCount(scenario, courseId),
     activeRoomCount: roomCount(scenario, courseId),
@@ -1239,6 +1240,12 @@ export function demoCourseDetail(scenario: DemoScenario, courseId: string): Cour
           DEPARTMENTS_BY_ID,
           sharedCourseIds(scenario, p.id).length,
         ),
+        online: connected(p),
+        institutionName: p.institution_id === INSTITUTION.id ? INSTITUTION.name : null,
+        departmentName: p.department_id
+          ? (DEPARTMENTS_BY_ID.get(p.department_id)?.name ?? null)
+          : null,
+        sharedCourseCount: sharedCourseIds(scenario, p.id).length,
       }))
       .sort((a, b) => b.match.percent - a.match.percent),
     upcomingEvents: courseEvents,

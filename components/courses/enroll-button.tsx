@@ -14,7 +14,7 @@ export function EnrollButton({
 }: {
   courseId: string;
   isEnrolled: boolean;
-  variant?: "white" | "remove";
+  variant?: "white" | "brand" | "remove";
 }) {
   const [isPending, startTransition] = useTransition();
 
@@ -45,7 +45,7 @@ export function EnrollButton({
     <Button
       onClick={handleClick}
       disabled={isPending}
-      variant="white"
+      variant={variant === "brand" ? "brand" : "white"}
       size="xl"
       className="px-[26px] text-base"
     >
