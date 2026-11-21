@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -12,7 +12,7 @@ import type { TopicWithState } from "@/lib/courses/topic-state";
 // "המסלול שלי בקורס" (Figma "עמוד קורס פנימי"): a gradient strip, the current
 // topic as a white pill, the others as line → circle → label (✓ when
 // mastered, dashed when upcoming). Scrolls sideways — by touch/trackpad, by a
-// plain mouse wheel (mapped to horizontal) and by edge arrows — and starts
+// plain mouse wheel (mapped to horizontal) and by mouse drag — and starts
 // with the current topic centered. Each step opens a small menu to update the
 // topic (enrolled students only).
 export function TopicStepper({
@@ -64,21 +64,58 @@ export function TopicStepper({
       el.scrollLeft -= e.deltaY; // forward in RTL = toward negative scrollLeft
     }
 
+    // Mouse drag scrolls the strip, like a finger does. A press without
+    // movement stays a click (opens the step's menu); a real drag swallows
+    // the click that follows it.
+    let drag: { x: number; scroll: number; moved: boolean } | null = null;
+    function onPointerDown(e: PointerEvent) {
+      if (!el || e.pointerType !== "mouse" || e.button !== 0) return;
+      if (el.scrollWidth <= el.clientWidth) return;
+      drag = { x: e.clientX, scroll: el.scrollLeft, moved: false };
+    }
+    function onPointerMove(e: PointerEvent) {
+      if (!el || !drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        el.setPointerCapture(e.pointerId);
+        el.style.cursor = "grabbing";
+        el.style.userSelect = "none";
+      }
+      el.scrollLeft = drag.scroll - dx;
+    }
+    function onPointerUp(e: PointerEvent) {
+      if (!el || !drag) return;
+      if (drag.moved) {
+        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        el.style.cursor = "";
+        el.style.userSelect = "";
+        el.addEventListener("click", swallowClick, { capture: true, once: true });
+      }
+      drag = null;
+    }
+    function swallowClick(e: MouseEvent) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
     const resize = new ResizeObserver(updateEdges);
     resize.observe(el);
     el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerUp);
     return () => {
       resize.disconnect();
       el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerUp);
     };
   }, [updateEdges, topics.length]);
-
-  function scrollByPage(direction: "left" | "right") {
-    const el = listRef.current;
-    if (!el) return;
-    const step = el.clientWidth * 0.7;
-    el.scrollBy({ left: direction === "left" ? -step : step, behavior: "smooth" });
-  }
 
   function setStatus(topicId: string, status: TopicStatus | null) {
     startTransition(async () => {
@@ -96,7 +133,10 @@ export function TopicStepper({
         onScroll={updateEdges}
         aria-label="נושאי הקורס"
         aria-busy={pending}
-        className="relative scrollbar-none flex h-16 items-center gap-3 overflow-x-auto overscroll-x-contain ps-[35px] pe-6 whitespace-nowrap"
+        className={cn(
+          "relative scrollbar-none flex h-16 items-center gap-3 overflow-x-auto overscroll-x-contain ps-[35px] pe-6 whitespace-nowrap",
+          (more.left || more.right) && "cursor-grab",
+        )}
       >
         {topics.map((topic, i) => {
           const current = topic.state === "current";
@@ -172,46 +212,23 @@ export function TopicStepper({
           );
         })}
       </ol>
-      {more.right && (
-        <EdgeArrow side="right" label="נושאים קודמים" onClick={() => scrollByPage("right")} />
-      )}
-      {more.left && (
-        <EdgeArrow side="left" label="נושאים הבאים" onClick={() => scrollByPage("left")} />
-      )}
-    </div>
-  );
-}
-
-// Physical sides on purpose: they follow the scroll direction, which the
-// gradient's colors (blue right, green left) also follow.
-function EdgeArrow({
-  side,
-  label,
-  onClick,
-}: {
-  side: "left" | "right";
-  label: string;
-  onClick: () => void;
-}) {
-  const Icon = side === "left" ? ChevronLeftIcon : ChevronRightIcon;
-  return (
-    <div
-      dir="ltr"
-      className={cn(
-        "pointer-events-none absolute inset-y-0 flex w-16 items-center",
-        side === "left"
-          ? "left-0 justify-start bg-linear-to-r from-[#3cc39a] to-transparent ps-2"
-          : "right-0 justify-end bg-linear-to-l from-[#2f6ff0] to-transparent pe-2",
-      )}
-    >
-      <button
-        type="button"
-        aria-label={label}
-        onClick={onClick}
-        className="pointer-events-auto flex size-8 items-center justify-center rounded-full bg-white text-cp-step-ink shadow-[0_6px_14px_-6px_rgba(15,27,51,.5)] outline-none hover:bg-white/90 focus-visible:ring-3 focus-visible:ring-white/70"
-      >
-        <Icon className="size-4" strokeWidth={2.6} aria-hidden />
-      </button>
+      {/* Edge fades hint that there is more to scroll. Physical sides on
+          purpose: they follow the scroll direction and the gradient's colors
+          (blue right, green left). */}
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-y-0 right-0 w-12 bg-linear-to-l from-[#2f6ff0] to-transparent transition-opacity",
+          more.right ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-y-0 left-0 w-12 bg-linear-to-r from-[#3cc39a] to-transparent transition-opacity",
+          more.left ? "opacity-100" : "opacity-0",
+        )}
+      />
     </div>
   );
 }
