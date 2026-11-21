@@ -1,5 +1,5 @@
-import { PageSkeleton } from "@/components/app/page-skeleton";
+import { CoursePageSkeleton } from "@/components/courses/course-page/course-page-skeleton";
 
 export default function Loading() {
-  return <PageSkeleton variant="detail" />;
+  return <CoursePageSkeleton />;
 }

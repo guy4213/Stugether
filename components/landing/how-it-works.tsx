@@ -1,29 +1,16 @@
-import { SearchIcon, UsersIcon, VideoIcon } from "lucide-react";
-
-// Step numbers are a shade darker than in the design so they keep 4.5:1 on
-// the page background.
 const STEPS = [
   {
-    n: "01",
-    color: "text-primary",
-    tile: "bg-[linear-gradient(135deg,#2563eb,#1d4ed8)] shadow-[0_16px_30px_-14px_rgba(37,99,235,.8)]",
-    icon: SearchIcon,
+    n: "1",
     title: "מוצאים קורס",
-    text: "בוחרים מוסד ומחלקה ומוצאים את הקורסים שלכם בקלות.",
+    text: "בוחרים מוסד ומחלקה ונרשמים לקורסים שלכם מהקטלוג.",
   },
   {
-    n: "02",
-    color: "text-[#146F92]",
-    tile: "bg-brand-diag shadow-[0_16px_30px_-14px_rgba(20,120,160,.8)]",
-    icon: UsersIcon,
+    n: "2",
     title: "מכירים שותפים",
-    text: "רואים מי עוד בקורס ואחוזי התאמה לפי מוסד, שנה ועיר.",
+    text: "רואים מי עוד בקורס ואת אחוז ההתאמה שלכם אליו.",
   },
   {
-    n: "03",
-    color: "text-[#0B7A70]",
-    tile: "bg-[linear-gradient(135deg,#0d9488,#10b981)] shadow-[0_16px_30px_-14px_rgba(13,148,136,.8)]",
-    icon: VideoIcon,
+    n: "3",
     title: "לומדים ביחד",
     text: "פותחים חדר, מזמינים חברים ושואלים את עוזר ה-AI.",
   },
@@ -34,10 +21,10 @@ export function HowItWorks() {
     <section
       id="how"
       aria-labelledby="how-title"
-      className="mx-auto flex w-full max-w-[1440px] scroll-mt-6 flex-col items-center gap-14 px-5 pt-20 md:px-10 xl:px-[120px] xl:pt-[110px]"
+      className="mx-auto flex w-full max-w-[1440px] scroll-mt-6 flex-col items-center gap-14 px-4 pt-24 md:px-10 xl:px-[120px] xl:pt-32"
     >
       <div className="flex flex-col items-center gap-2.5 text-center">
-        <span className="text-gradient-brand text-sm font-bold tracking-[.5px]">
+        <span className="bg-[linear-gradient(270deg,#2563eb,#1f8f68)] bg-clip-text text-sm font-bold tracking-[.4px] text-transparent">
           3 צעדים · 3 דקות
         </span>
         <h2 id="how-title" className="text-[34px] font-extrabold tracking-[-1px] md:text-5xl">
@@ -47,18 +34,23 @@ export function HowItWorks() {
       <ol className="relative grid w-full grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
         <span
           aria-hidden
-          className="absolute inset-x-[16%] top-11 hidden h-[3px] rounded-sm bg-[linear-gradient(270deg,#2563eb,#0d9488)] md:block"
+          className="absolute inset-x-[16%] top-10 hidden border-t-[3px] border-dashed border-[#9dbdf7] md:block"
         />
         {STEPS.map((s) => (
           <li key={s.n} className="relative flex flex-col items-center gap-4 text-center">
-            <span
-              aria-hidden
-              className={`flex size-[88px] items-center justify-center rounded-[28px] border-6 border-background text-white ${s.tile}`}
-            >
-              <s.icon className="size-[34px]" strokeWidth={2} />
-            </span>
-            <span aria-hidden className={`text-[13px] font-extrabold ${s.color}`}>
-              {s.n}
+            {/* The 8-point star from the design kit, drawn as SVG so the step
+                number sits on it crisply. */}
+            <span aria-hidden className="relative flex size-20 items-center justify-center">
+              <svg
+                viewBox="0 0 48 48"
+                className="absolute inset-0 size-full drop-shadow-[0_14px_20px_rgba(37,99,235,.45)]"
+              >
+                <path
+                  fill="#2563eb"
+                  d="M24 2l5.2 5.4 7.4-.9 1 7.4 6.6 3.6-3.4 6.5 3.4 6.5-6.6 3.6-1 7.4-7.4-.9L24 46l-5.2-5.4-7.4.9-1-7.4-6.6-3.6 3.4-6.5-3.4-6.5 6.6-3.6 1-7.4 7.4.9z"
+                />
+              </svg>
+              <span className="relative text-2xl font-black text-white">{s.n}</span>
             </span>
             <h3 className="text-[22px] font-bold">{s.title}</h3>
             <p className="max-w-[300px] text-base leading-[1.6] text-muted-foreground">{s.text}</p>

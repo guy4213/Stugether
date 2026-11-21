@@ -1,7 +1,7 @@
 import "server-only";
 import { getCachedMyActiveRooms, getCachedOwnProfile } from "@/lib/app/cached";
 import { createClient } from "@/lib/supabase/server";
-import { getCourse, listDepartments } from "@/lib/repositories/catalog";
+import { getCourse, listDepartments, listInstitutions } from "@/lib/repositories/catalog";
 import { countActiveStudentsByCourseIds, listMyEnrollments } from "@/lib/repositories/enrollments";
 import { listEnrolledCourseStudents } from "@/lib/repositories/invitations";
 import { countActiveRoomsByCourseIds, listOpenRooms } from "@/lib/repositories/rooms";
@@ -70,6 +70,7 @@ async function loadCourseDetailData(userId: string, courseId: string) {
     registrationRows,
     sharedCourses,
     myJoinRequests,
+    institutions,
   ] = await Promise.all([
     pCourse,
     getCachedOwnProfile(userId),
@@ -87,6 +88,7 @@ async function loadCourseDetailData(userId: string, courseId: string) {
     pNextEvent.then((e) => (e ? listEventRegistrations(supabase, [e.id]) : [])),
     pShared,
     listPendingJoinRequests(supabase, { userId }),
+    listInstitutions(supabase),
   ]);
 
   const myEnrollment = myEnrollments.find((e) => e.course_id === courseId) ?? null;
@@ -99,6 +101,7 @@ async function loadCourseDetailData(userId: string, courseId: string) {
   const openRooms = isEnrolled ? openRoomRows : [];
   const registrations = isEnrolled ? registrationRows : [];
   const departmentsById = new Map(departments.map((d) => [d.id, d]));
+  const institutionName = new Map(institutions.map((i) => [i.id, i.name]));
 
   const topicSummary = summarizeTopics(topics, progress);
 
@@ -128,6 +131,15 @@ async function loadCourseDetailData(userId: string, courseId: string) {
             departmentsById,
             sharedCourses.get(p.id)?.length ?? 0,
           ),
+          // The member card on the course page (Figma "עמוד קורס פנימי").
+          online: isOnline(p.last_seen_at, now),
+          institutionName: p.institution_id
+            ? (institutionName.get(p.institution_id) ?? null)
+            : null,
+          departmentName: p.department_id
+            ? (departmentsById.get(p.department_id)?.name ?? null)
+            : null,
+          sharedCourseCount: sharedCourses.get(p.id)?.length ?? 0,
         }))
         .sort((a, b) => b.match.percent - a.match.percent)
     : [];
@@ -164,6 +176,7 @@ async function loadCourseDetailData(userId: string, courseId: string) {
       : null,
     isEnrolled,
     isFavorite: favoriteIds.includes(courseId),
+    isCompleted: !!myEnrollment?.completed_at,
     progressPercent: myEnrollment?.progress_percent ?? 0,
     studentCount: studentCounts[courseId] ?? 0,
     activeRoomCount: roomCounts[courseId] ?? 0,

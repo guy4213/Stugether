@@ -6,7 +6,8 @@ import { cn } from "cn";
 import { toggleFavorite } from "@/lib/favorites/actions";
 
 // Star toggle. "light" = white disc on course covers (Discover cards);
-// "glass" = frosted square on the course banner.
+// "glass" = frosted square on the course banner; "tile" = the yellow square on
+// the course page cover (Figma "עמוד קורס פנימי").
 export function FavoriteButton({
   courseId,
   initialIsFavorite,
@@ -15,7 +16,7 @@ export function FavoriteButton({
 }: {
   courseId: string;
   initialIsFavorite: boolean;
-  variant?: "light" | "glass";
+  variant?: "light" | "glass" | "tile";
   className?: string;
 }) {
   const [isFavorite, setIsFavorite] = useState(initialIsFavorite);
@@ -42,17 +43,24 @@ export function FavoriteButton({
       aria-pressed={isFavorite}
       className={cn(
         "flex items-center justify-center transition-colors disabled:opacity-70",
-        variant === "light"
+        variant === "tile"
           ? cn(
-              "size-9 rounded-full",
+              "size-[42px] rounded-xl",
               isFavorite
-                ? "bg-white text-warning"
-                : "bg-white/90 text-muted-foreground hover:text-warning",
+                ? "bg-cp-fav text-cp-star"
+                : "bg-white/90 text-cp-muted hover:text-cp-star",
             )
-          : cn(
-              "size-11 rounded-[13px] border border-white/40 bg-white/14 hover:bg-white/22",
-              isFavorite ? "text-[#FDE68A]" : "text-white",
-            ),
+          : variant === "light"
+            ? cn(
+                "size-9 rounded-full",
+                isFavorite
+                  ? "bg-white text-warning"
+                  : "bg-white/90 text-muted-foreground hover:text-warning",
+              )
+            : cn(
+                "size-11 rounded-[13px] border border-white/40 bg-white/14 hover:bg-white/22",
+                isFavorite ? "text-[#FDE68A]" : "text-white",
+              ),
         className,
       )}
     >

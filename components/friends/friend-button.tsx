@@ -3,7 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
+  CheckIcon,
   ClockIcon,
+  UserPlusIcon,
   UserRoundCheckIcon,
   UserRoundPlusIcon,
   UserRoundXIcon,
@@ -39,20 +41,34 @@ const LOOK: Record<FriendStatus, { icon: LucideIcon; label: string; tone: string
   friends: { icon: UserRoundCheckIcon, label: "חברים", tone: "bg-success-soft text-success-ink" },
 };
 
+// The course page member card (Figma "עמוד קורס פנימי"): "הוספה" is a white
+// square with a blue border, a friend ("כבר שותף") a green ✓.
+const COURSE_TONE: Partial<Record<FriendStatus, string>> = {
+  none: "border-[1.09px] border-primary bg-white text-primary",
+  friends: "bg-cp-partner text-cp-partner-ink",
+};
+const COURSE_ICON: Partial<Record<FriendStatus, LucideIcon>> = {
+  none: UserPlusIcon,
+  friends: CheckIcon,
+};
+
 // "הוספת חבר" (client QA 11.2026): request → the other student approves.
 // `compact` is the 38px icon button of student cards; otherwise a labelled
-// button (the student's profile page).
+// button (the student's profile page). `variant="course"`: the 39px icon
+// button of the course page.
 export function FriendButton({
   studentId,
   studentName,
   initial,
   compact = false,
+  variant = "default",
   className,
 }: {
   studentId: string;
   studentName: string;
   initial?: MyFriendState;
   compact?: boolean;
+  variant?: "default" | "course";
   className?: string;
 }) {
   const router = useRouter();
@@ -87,16 +103,34 @@ export function FriendButton({
           : `נשלחה בקשת חברות ל${studentName}`,
     );
 
+  const course = variant === "course";
+  const Icon = course ? (COURSE_ICON[state.status] ?? look.icon) : look.icon;
   const trigger = (
     <span className="flex items-center gap-2">
-      <look.icon className={compact ? "size-[18px]" : "size-4"} aria-hidden />
-      {!compact && <span>{look.label}</span>}
+      <Icon
+        className={
+          course
+            ? state.status === "friends"
+              ? "size-3.5"
+              : "size-[22px]"
+            : compact
+              ? "size-[18px]"
+              : "size-4"
+        }
+        strokeWidth={course ? (state.status === "friends" ? 2.6 : 1.6) : undefined}
+        aria-hidden
+      />
+      {!compact && !course && <span>{look.label}</span>}
     </span>
   );
   const buttonClass = cn(
     "flex shrink-0 items-center justify-center font-bold transition-[filter] hover:brightness-95 disabled:opacity-60",
-    compact ? "size-[38px] rounded-[10px]" : "h-11 rounded-full px-5 text-sm",
-    look.tone,
+    course
+      ? "size-[39.3px] rounded-[11.65px]"
+      : compact
+        ? "size-[38px] rounded-[10px]"
+        : "h-11 rounded-full px-5 text-sm",
+    course ? (COURSE_TONE[state.status] ?? look.tone) : look.tone,
     className,
   );
   const aria = `${look.label}: ${studentName}`;

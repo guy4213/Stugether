@@ -77,6 +77,55 @@
   --color-danger-soft: #fff5f4;
   --color-danger-line: #fad4d0;
 
+  /* Course page (Figma "עמוד קורס פנימי", 11.2026). Scoped names: the global
+     tokens above differ slightly and the other pages keep them. */
+  --color-cp-bg: #eff3fa;
+  --color-cp-crumbs: #f4f7fb;
+  --color-cp-text: #1d1d1e;
+  --color-cp-ink: #1c1d1e;
+  --color-cp-muted: #6b7280;
+  --color-cp-muted-2: #737885;
+  --color-cp-slate: #4b5260;
+  --color-cp-line: #e8ebf0;
+  --color-cp-line-soft: #f1f3f7;
+  --color-cp-light: #eef4ff;
+  --color-cp-tint: #eef3ff;
+  --color-cp-surface: #f3f5f9;
+  --color-cp-gray: #f0f0f0;
+  --color-cp-green: #0db862;
+  --color-cp-green-tint: #dbffdf;
+  --color-cp-online: #22c55e;
+  --color-cp-danger: #d93333;
+  --color-cp-glyph: #c9d9fa;
+  --color-cp-glyph-2: #d7e3fc;
+  --color-cp-fav: #fff8e1;
+  --color-cp-star: #f5b301;
+  --color-cp-ring-track: #e8eefc;
+  --color-cp-teal: #0f7f6f;
+  --color-cp-teal-soft: #e7f8f5;
+  --color-cp-pink: #c2366b;
+  --color-cp-pink-soft: #fdedf3;
+  --color-cp-violet-line: #e6ddfd;
+  --color-cp-step-ink: #1e40af;
+  --color-cp-step-ring: #c7d7fb;
+  --color-cp-full: #f0f0f2;
+  --color-cp-hover: #818181;
+  --color-cp-tooltip: #1c1f26;
+  --color-cp-match-soft: #dbe8ff;
+  --color-cp-card-line: #e6ebf4;
+  --color-cp-sep: #c5cdda;
+  --color-cp-partner: #e8f7ee;
+  --color-cp-partner-ink: #16a34a;
+  --color-cp-sort-line: #d6e2fb;
+  --color-cp-menu-line: #eef1f6;
+  --color-cp-page-ink: #17181a;
+  --shadow-cp-card: 0 1.976px 9.98px rgba(161, 161, 161, 0.25);
+  --shadow-cp-soft: 0 1px 2px rgba(16, 24, 64, 0.04), 0 8px 28px rgba(16, 24, 64, 0.06);
+  --shadow-cp-ring: 0 4px 14px rgba(16, 24, 64, 0.1);
+  --shadow-cp-menu: 0 8px 24px rgba(15, 26, 64, 0.18);
+  --shadow-cp-tooltip: 0 4px 12px rgba(0, 0, 0, 0.18);
+  --shadow-cp-sort: 0 1.9px 9.58px rgba(161, 161, 161, 0.25);
+
   --shadow-soft: 0 1px 3px rgba(15, 27, 51, 0.08);
   --shadow-card: 0 16px 34px -24px rgba(15, 27, 51, 0.35);
   --shadow-card-sm: 0 14px 30px -20px rgba(15, 27, 51, 0.35);
@@ -276,4 +325,17 @@
 }
 @utility bg-figma-brand {
   background-image: linear-gradient(260deg, #5cbc93 30.8%, #5092f1 61.6%);
+}
+
+/* Course page stepper (Figma "המסלול שלי בקורס"): blue at the start (right) → green. */
+@utility bg-cp-stepper {
+  background-image:
+    radial-gradient(160px 120px at 40px 10px, rgba(255, 255, 255, 0.14), transparent 70%),
+    linear-gradient(270deg, #2f6ff0 0%, #3d93d6 7%, #45aec4 22%, #40b9ad 55%, #3cc39a 100%);
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
