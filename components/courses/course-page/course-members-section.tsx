@@ -20,9 +20,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { FriendButton } from "@/components/friends/friend-button";
+import { MessageStudentButton } from "@/components/messages/message-student-button";
 import { filterPeople } from "@/lib/ui/people";
-import type { MyFriendState } from "@/lib/friends/queries";
 import type { MemberSort } from "@/lib/courses/member-sort";
 
 export interface CourseMemberItem {
@@ -35,7 +34,6 @@ export interface CourseMemberItem {
   matchPct: number | null;
   online: boolean;
   sharedCourses: number;
-  friend?: MyFriendState;
 }
 
 const PAGE_SIZE = 12; // 3 columns × 4 rows, as drawn
@@ -281,13 +279,15 @@ function MemberCard({ member, isMe }: { member: CourseMemberItem; isMe: boolean 
           <span className="text-[10.2px] text-cp-muted">התאמה</span>
         </div>
       )}
+      {/* "שליחת הודעה" replaced "הוספת חבר/ה" here (Change Request 30.11.2026);
+          the friend button stays on the profile and the student cards. */}
       {!isMe && (
-        <FriendButton
+        <MessageStudentButton
+          compact
           studentId={member.id}
           studentName={member.name}
-          initial={member.friend}
-          compact
-          variant="course"
+          className="size-[39.3px] rounded-[11.65px] border-[1.09px] border-primary bg-white text-primary"
+          iconClassName="size-5 [stroke-width:1.8]"
         />
       )}
     </article>
