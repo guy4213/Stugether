@@ -126,6 +126,31 @@
   --shadow-cp-tooltip: 0 4px 12px rgba(0, 0, 0, 0.18);
   --shadow-cp-sort: 0 1.9px 9.58px rgba(161, 161, 161, 0.25);
 
+  /* Landing page (Figma "דף נחיתה לפיתוח", 11.2026). Blue is --primary. */
+  --color-lp-ink: #1a175f;
+  --color-lp-cyan: #63f5f4;
+  --color-lp-aqua: #65faf4;
+  --color-lp-line: #e3e8f2;
+  --color-lp-chip: #f2f4f8;
+  --color-lp-tint: #edf1fd;
+  --color-lp-field: #f8f9fc;
+  --color-lp-gray: #717784;
+  --color-lp-muted: #6b7280;
+  --color-lp-hint: #9aa1ae;
+  --color-lp-slate: #4b5260;
+  --color-lp-pale: #eef3fb;
+  --shadow-lp-button: 0 4px 10.2px rgba(0, 0, 0, 0.14);
+  --shadow-lp-pill: 0 4px 10.4px rgba(0, 0, 0, 0.08);
+  --shadow-lp-spot:
+    0 3.581px 10.743px rgba(16, 24, 64, 0.06), 0 21.487px 53.717px rgba(37, 99, 235, 0.22),
+    0 0 0 10.743px rgba(255, 255, 255, 0.55);
+  /* "FUP Galil" is the design's display face; it is used when installed. */
+  --font-lp-display: "FUP Galil", var(--font-sans);
+  --font-lp-sans: var(--font-google-sans), var(--font-sans);
+  --font-lp-button: var(--font-assistant), var(--font-sans);
+  --font-lp-ui: var(--font-heebo), var(--font-sans);
+  --font-lp-serif: var(--font-playfair), serif;
+
   --shadow-soft: 0 1px 3px rgba(15, 27, 51, 0.08);
   --shadow-card: 0 16px 34px -24px rgba(15, 27, 51, 0.35);
   --shadow-card-sm: 0 14px 30px -20px rgba(15, 27, 51, 0.35);

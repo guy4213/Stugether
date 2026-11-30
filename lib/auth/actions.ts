@@ -75,18 +75,27 @@ function mapAuthError(error: unknown): string {
 }
 
 /**
- * signUp(email, password) — creates the auth user. No name yet: the
- * handle_new_user trigger names the profile after the email, and the
- * onboarding wizard asks for the real name (SPEC §4.1).
+ * signUp(email, password, fullName?) — creates the auth user. Without a name
+ * the handle_new_user trigger names the profile after the email. Either way
+ * the onboarding wizard asks for the real name (SPEC §4.1); a name given here
+ * (the landing page's signup form) only prefills that step, like Google does.
  */
-export async function signUp(email: string, password: string): Promise<AuthResult> {
+export async function signUp(
+  email: string,
+  password: string,
+  fullName?: string,
+): Promise<AuthResult> {
   const supabase = await createClient();
   const origin = await getOrigin();
+  const name = typeof fullName === "string" ? fullName.trim().slice(0, 120) : "";
 
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/callback` },
+    options: {
+      emailRedirectTo: `${origin}/auth/callback`,
+      ...(name ? { data: { full_name: name } } : {}),
+    },
   });
 
   if (error) {
