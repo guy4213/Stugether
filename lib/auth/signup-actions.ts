@@ -14,8 +14,9 @@ export type SignUpResult = AuthResult & { hasSession?: boolean };
 export async function signUpAndCheckSession(
   email: string,
   password: string,
+  fullName?: string,
 ): Promise<SignUpResult> {
-  const result = await signUp(email, password);
+  const result = await signUp(email, password, fullName);
   if (!result.ok) return result;
 
   const user = await getCurrentUser();

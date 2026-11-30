@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { MenuIcon } from "lucide-react";
-import { LogoWordmark } from "@/components/brand/logo";
+import { cn } from "cn";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,89 +11,116 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { FOCUS } from "@/components/landing/landing-ui";
 
-// Only real destinations — no dead links in a demo.
+// In-page sections, in reading order (right to left).
 const NAV_LINKS = [
-  { href: "/", label: "בית" },
-  { href: "/#features", label: "מה יש כאן" },
-  { href: "/#how", label: "איך זה עובד" },
-  { href: "/courses", label: "קורסים" },
+  { href: "#about", label: "מה זה StuGether?" },
+  { href: "#how", label: "איך זה עובד" },
+  { href: "#room", label: "חדר הלימוד" },
+  { href: "#faq", label: "שאלות נפוצות" },
 ] as const;
 
-const PRIMARY_BUTTON =
-  "flex h-11 items-center rounded-full bg-[#2563eb] px-6 text-[15px] font-bold whitespace-nowrap text-white shadow-[0_12px_24px_-12px_rgba(37,99,235,.9)] hover:bg-[#1d4ed8]";
+const PILL =
+  "flex h-11 items-center justify-center rounded-full px-5 text-[15px] font-bold whitespace-nowrap shadow-lp-pill xl:h-12 xl:px-7 xl:text-base 2xl:h-16 2xl:w-[199px] 2xl:text-xl";
 
-// Public nav that floats over the light landing hero.
+// Header over the hero (Figma frame "Frame 13").
 export function SiteNav({ isAuthed }: { isAuthed: boolean }) {
   return (
     <header className="relative z-20">
       <nav
         aria-label="ניווט ראשי"
-        className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-4 md:px-10 xl:px-16"
+        className="mx-auto flex max-w-[1920px] items-center justify-between gap-4 px-4 pt-4 md:px-10 2xl:items-start 2xl:ps-[39px] 2xl:pe-[69px] 2xl:pt-[33px]"
       >
-        <div className="flex items-center gap-12">
-          <Link href="/" aria-label="StuGether — דף הבית" className="rounded-lg">
-            <LogoWordmark />
-          </Link>
-          <ul className="hidden items-center gap-8 text-[15px] font-medium text-[#3b4a63] lg:flex">
-            {NAV_LINKS.map((link, i) => (
+        <Link href="/" aria-label="StuGether — דף הבית" className={cn("rounded-xl", FOCUS)}>
+          <LandingLogo />
+        </Link>
+
+        <div className="flex items-center gap-[51px] 2xl:mt-[29px]">
+          <ul className="hidden items-center gap-8 text-lg text-lp-ink min-[1800px]:gap-20 xl:flex 2xl:gap-12 2xl:text-xl">
+            {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <Link
+                <a
                   href={link.href}
-                  aria-current={i === 0 ? "page" : undefined}
-                  className={i === 0 ? "font-bold text-[#2563eb]" : "hover:text-[#2563eb]"}
+                  className={cn("rounded-md leading-[1.123] hover:text-primary", FOCUS)}
                 >
                   {link.label}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
-        </div>
 
-        <div className="flex items-center gap-2.5">
-          {isAuthed ? (
-            <Link href="/dashboard" className={PRIMARY_BUTTON}>
-              לדשבורד
-            </Link>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="hidden h-11 items-center rounded-full border-[1.5px] border-[#2563eb]/40 bg-white/60 px-5 text-[15px] font-semibold text-[#1d4ed8] backdrop-blur hover:bg-white sm:flex"
+          <div className="flex items-center gap-2 sm:gap-4">
+            {isAuthed ? (
+              <Link href="/dashboard" className={cn(PILL, "bg-primary text-white", FOCUS)}>
+                לדשבורד
+              </Link>
+            ) : (
+              <>
+                <a href="#join" className={cn(PILL, "bg-white text-primary", FOCUS)}>
+                  להרשמה חינם
+                </a>
+                <Link
+                  href="/login"
+                  className={cn(PILL, "bg-primary text-white max-sm:hidden", FOCUS)}
+                >
+                  התחברות
+                </Link>
+              </>
+            )}
+
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label="תפריט ניווט"
+                className="flex size-11 items-center justify-center rounded-xl text-lp-ink outline-none hover:bg-white/60 focus-visible:ring-3 focus-visible:ring-primary/50 xl:hidden"
               >
-                התחברות
-              </Link>
-              <Link href="/signup" className={PRIMARY_BUTTON}>
-                הרשמה חינם
-              </Link>
-            </>
-          )}
-
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label="תפריט ניווט"
-              className="flex size-11 items-center justify-center rounded-xl text-[#1d4ed8] outline-none hover:bg-white/60 focus-visible:ring-3 focus-visible:ring-[#2563eb]/50 lg:hidden"
-            >
-              <MenuIcon className="size-5" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-52">
-              {NAV_LINKS.map((link) => (
-                <DropdownMenuItem key={link.href} asChild>
-                  <Link href={link.href}>{link.label}</Link>
-                </DropdownMenuItem>
-              ))}
-              {!isAuthed && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/login">התחברות</Link>
+                <MenuIcon className="size-6" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                {NAV_LINKS.map((link) => (
+                  <DropdownMenuItem key={link.href} asChild>
+                    <a href={link.href}>{link.label}</a>
                   </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                ))}
+                {!isAuthed && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href="/login">התחברות</Link>
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </nav>
     </header>
+  );
+}
+
+// The design's logo: a crop of the full lockup (wordmark only) with the dark
+// tagline image under it. The offsets crop the bitmap, so they stay physical.
+function LandingLogo() {
+  return (
+    <span className="flex w-[150px] flex-col items-center sm:w-[190px] 2xl:w-[249px]">
+      <span className="relative block aspect-[249/79] w-full overflow-hidden">
+        <Image
+          src="/landing/logo-mark.png"
+          alt=""
+          width={727}
+          height={441}
+          preload
+          className="absolute top-[-66.49%] left-[-18.73%] h-[297.54%] w-[155.52%] max-w-none"
+        />
+      </span>
+      <Image
+        src="/landing/logo-tagline.png"
+        alt=""
+        width={727}
+        height={441}
+        className="aspect-[225/29] w-[90.36%] max-w-none object-fill"
+      />
+    </span>
   );
 }
