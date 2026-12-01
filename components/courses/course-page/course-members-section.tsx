@@ -177,7 +177,7 @@ export function CourseMembersSection({
         ) : (
           <ul className="mt-[21px] grid grid-cols-[repeat(auto-fill,minmax(min(360px,100%),1fr))] content-start gap-x-2 gap-y-2.5">
             {shown.map((m) => (
-              <li key={m.id}>
+              <li key={m.id} className="@container">
                 <MemberCard member={m} isMe={m.id === meId} />
               </li>
             ))}
@@ -237,9 +237,11 @@ function SortOption({
   );
 }
 
+// In a narrow card (a phone, or 3 columns at 1280) the field and year move
+// to their own line instead of being cut to "מ...".
 function MemberCard({ member, isMe }: { member: CourseMemberItem; isMe: boolean }) {
   return (
-    <article className="flex h-[71.35px] items-center gap-[11px] rounded-2xl border-[0.73px] border-cp-card-line bg-white px-4 py-[11.65px] drop-shadow-[0_1.456px_3.641px_rgba(161,161,161,.18)] sm:px-[28.4px]">
+    <article className="flex h-[71.35px] items-center gap-[11px] rounded-2xl border-[0.73px] border-cp-card-line bg-white px-4 py-[11.65px] drop-shadow-[0_1.456px_3.641px_rgba(161,161,161,.18)] sm:px-[28.4px] @max-md:h-auto @max-md:min-h-[71.35px] @max-xs:gap-2">
       <Link href={`/students/${member.id}`} className="shrink-0 rounded-full" tabIndex={-1}>
         <PersonAvatar
           id={member.id}
@@ -256,19 +258,20 @@ function MemberCard({ member, isMe }: { member: CourseMemberItem; isMe: boolean 
         >
           {member.name}
         </Link>
-        <span className="flex min-w-0 items-center gap-[4.4px] text-[11.65px] whitespace-nowrap text-cp-slate">
-          <GraduationCapIcon className="size-2.5 shrink-0" strokeWidth={2.2} aria-hidden />
-          {member.institution && (
-            <>
-              <b className="font-bold text-cp-ink">{member.institution}</b>
-              {member.field && (
-                <i className="text-[10.2px] text-cp-sep not-italic" aria-hidden>
-                  |
-                </i>
-              )}
-            </>
+        <span className="flex min-w-0 items-center gap-x-[4.4px] gap-y-0.5 text-[11.65px] whitespace-nowrap text-cp-slate @max-md:flex-wrap">
+          {/* The cap stays beside the institution even when the line wraps. */}
+          <span className="flex min-w-0 items-center gap-[4.4px]">
+            <GraduationCapIcon className="size-2.5 shrink-0" strokeWidth={2.2} aria-hidden />
+            {member.institution && (
+              <b className="truncate font-bold text-cp-ink">{member.institution}</b>
+            )}
+          </span>
+          {member.institution && member.field && (
+            <i className="text-[10.2px] text-cp-sep not-italic @max-md:hidden" aria-hidden>
+              |
+            </i>
           )}
-          {member.field && <span className="truncate">{member.field}</span>}
+          {member.field && <span className="truncate @max-md:basis-full">{member.field}</span>}
         </span>
       </div>
       {member.matchPct !== null && (

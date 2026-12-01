@@ -118,7 +118,9 @@ export default async function CourseDetailPage({
           )}
         </aside>
 
-        <div className="flex min-w-0 flex-col">
+        {/* id: CourseSideNav scrolls here after a section is picked below xl;
+            scroll-mt clears the sticky 72px header. */}
+        <div id="course-section" className="flex min-w-0 scroll-mt-[88px] flex-col">
           {/* The syllabus is public: it is how a student decides to enroll. */}
           {activeTab === "syllabus" ? (
             <SyllabusList topics={data.topics.topics} />
