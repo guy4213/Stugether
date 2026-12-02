@@ -16,7 +16,6 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getCourseDetailData, type CourseDetailData } from "@/lib/courses/detail-queries";
 import { parseMemberSort } from "@/lib/courses/member-sort";
 import { getRoomsPageData } from "@/lib/rooms/directory-queries";
-import { getMyFriendStates } from "@/lib/friends/queries";
 import { semesterLabel, yearLabel } from "@/lib/ui/labels";
 
 const TABS: CourseTab[] = ["overview", "syllabus", "rooms", "partners"];
@@ -38,9 +37,7 @@ export default async function CourseDetailPage({
   const data = await getCourseDetailData(user.id, courseId);
   if (!data.course) notFound();
 
-  const [roomsData, friendStates] = data.isEnrolled
-    ? await Promise.all([getRoomsPageData(user.id, { courseId }), getMyFriendStates(user.id)])
-    : [null, {} as Awaited<ReturnType<typeof getMyFriendStates>>];
+  const roomsData = data.isEnrolled ? await getRoomsPageData(user.id, { courseId }) : null;
 
   const activeTab: CourseTab = TABS.includes(tab as CourseTab) ? (tab as CourseTab) : "overview";
   const course = data.course;
@@ -64,7 +61,6 @@ export default async function CourseDetailPage({
     matchPct: c.match.percent,
     online: c.online,
     sharedCourses: c.sharedCourseCount,
-    friend: friendStates[c.profile.id],
   }));
   const roomTopics = {
     topics: data.topics.topics.map((t) => ({ id: t.id, title: t.title })),
@@ -122,7 +118,9 @@ export default async function CourseDetailPage({
           )}
         </aside>
 
-        <div className="flex min-w-0 flex-col">
+        {/* id: CourseSideNav scrolls here after a section is picked below xl;
+            scroll-mt clears the sticky 72px header. */}
+        <div id="course-section" className="flex min-w-0 scroll-mt-[88px] flex-col">
           {/* The syllabus is public: it is how a student decides to enroll. */}
           {activeTab === "syllabus" ? (
             <SyllabusList topics={data.topics.topics} />
