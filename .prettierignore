@@ -6,3 +6,6 @@ supabase/catalog/*.json
 
 # Standalone HTML pages (QA checklists)
 docs/*.html
+
+# Early-access landing page: a static site, deployed as its own Vercel project
+early-access

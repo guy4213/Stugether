@@ -25,7 +25,15 @@ const eslintConfig = defineConfig([
     },
   },
   prettier,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "supabase/.temp/**"]),
+  // early-access/: the static early-access landing page (its own Vercel project).
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "supabase/.temp/**",
+    "early-access/**",
+  ]),
 ]);
 
 export default eslintConfig;
