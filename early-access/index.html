@@ -233,7 +233,7 @@
       <h2>חודשיים <u>במתנה</u></h2>
       <p>חודשיים של גישה מלאה לכל תכני הפלטפורמה.</p>
       <p class="muted">עולים לאוויר ב - 3.1.2027 בשעה 10:00</p>
-      <button class="btn btn-white" data-signup>אני רוצה להירשם להרשמה מוקדמת ולקבל חודשיים מתנה <span aria-hidden="true">←</span></button>
+      <a class="btn btn-white" href="https://www.stugether.net/signup?early=1">אני רוצה להירשם להרשמה מוקדמת ולקבל חודשיים מתנה <span aria-hidden="true">←</span></a>
     </section>
   </main>
 
@@ -250,22 +250,6 @@
       </nav>
     </div>
   </footer>
-
-  <dialog id="signup" aria-labelledby="signup-title">
-    <button class="close" type="button" aria-label="סגירה">×</button>
-    <form id="signup-form">
-      <h2 id="signup-title">הרשמה מוקדמת</h2>
-      <p>חודשיים במתנה לנרשמים מוקדם.</p>
-      <label>שם מלא <input name="name" autocomplete="name" required></label>
-      <label>אימייל <input name="email" type="email" dir="ltr" autocomplete="email" required></label>
-      <label>מוסד לימודים <input name="institution"></label>
-      <button class="btn btn-primary" type="submit">להרשמה</button>
-    </form>
-    <div id="signup-done" hidden>
-      <h2>הטופס תקין</h2>
-      <p>זו גרסת הדגמה: הפרטים לא נשלחו ולא נשמרו.</p>
-    </div>
-  </dialog>
 
   <script src="script.js"></script>
   <script src="effects.js" defer></script>

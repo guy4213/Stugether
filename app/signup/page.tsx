@@ -12,6 +12,8 @@ import { FormError } from "@/components/ui/form-error";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthDivider, GoogleButton } from "@/components/auth/google-button";
+import { EarlyAccessThanks } from "@/components/auth/early-access-thanks";
+import { isEarlyAccess } from "@/lib/auth/early-access";
 import { signUpAndCheckSession } from "@/lib/auth/signup-actions";
 
 // Signup is just an account (SPEC §4.1, CR 27.10.2026): email + password, or
@@ -25,6 +27,18 @@ export default function SignUpPage() {
   const [isPending, startTransition] = useTransition();
   const emailRef = useRef<HTMLInputElement>(null);
   const termsRef = useRef<HTMLButtonElement>(null);
+  // An early-access signup (/signup?early=1, from the landing page) shows the
+  // thank-you message first, then goes on like any other signup.
+  const [thanksFor, setThanksFor] = useState<{ hasSession: boolean } | null>(null);
+
+  function continueAfterSignup(hasSession: boolean) {
+    if (hasSession) {
+      router.push("/onboarding");
+    } else {
+      toast.success("נרשמת בהצלחה! בדוק/י את המייל שלך כדי לאמת את החשבון.");
+      router.push("/login");
+    }
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -42,11 +56,11 @@ export default function SignUpPage() {
         emailRef.current?.focus();
         return;
       }
-      if (result.hasSession) {
-        router.push("/onboarding");
+      const hasSession = !!result.hasSession;
+      if (isEarlyAccess(new URLSearchParams(window.location.search))) {
+        setThanksFor({ hasSession });
       } else {
-        toast.success("נרשמת בהצלחה! בדוק/י את המייל שלך כדי לאמת את החשבון.");
-        router.push("/login");
+        continueAfterSignup(hasSession);
       }
     });
   }
@@ -138,6 +152,15 @@ export default function SignUpPage() {
           התחברות
         </Link>
       </p>
+
+      <EarlyAccessThanks
+        open={thanksFor !== null}
+        onDone={() => {
+          if (!thanksFor) return;
+          setThanksFor(null);
+          continueAfterSignup(thanksFor.hasSession);
+        }}
+      />
     </AuthShell>
   );
 }

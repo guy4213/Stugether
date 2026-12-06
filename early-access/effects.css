@@ -50,10 +50,6 @@ details[open] p { animation: rise .35s var(--ease); }
 .cta .aura-b { --a: rgba(53,201,138,.22); }
 .cta .btn { box-shadow: 0 18px 40px -18px rgba(0,0,0,.6); }
 
-dialog { border-radius: 20px; box-shadow: 0 40px 90px -30px rgba(0,0,0,.55); border-top: 4px solid var(--turq); }
-dialog[open] { animation: rise .35s var(--ease); }
-dialog::backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-dialog input:focus { border-color: var(--turq); }
 
 /* הטיה בעקבות העכבר. הערכים מגיעים מ-effects.js */
 .tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px)); transform-style: preserve-3d; transition: transform .4s var(--ease), box-shadow .4s; }

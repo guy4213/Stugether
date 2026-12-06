@@ -145,5 +145,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero *, dialog, details p { animation: none !important; }
+  .hero *, details p { animation: none !important; }
 }
