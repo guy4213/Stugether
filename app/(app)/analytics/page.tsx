@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { createElement } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -23,6 +24,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getAnalyticsData, parseAnalyticsRange } from "@/lib/analytics/queries";
 import { courseTheme } from "@/lib/ui/course-theme";
 import { TONE_GRADIENT } from "@/lib/ui/tones";
+
+export const metadata: Metadata = { title: "ההתקדמות שלי" };
 
 const ACHIEVEMENTS: { icon: LucideIcon; gradient: string; glow: string }[] = [
   {

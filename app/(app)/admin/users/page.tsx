@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { FilterForm, SELECT_CLASS } from "@/components/admin/filter-form";
 import { UserActiveToggle } from "@/components/admin/user-active-toggle";
 import { UserDetailsDialog } from "@/components/admin/user-details-dialog";
@@ -6,6 +7,8 @@ import { Pill } from "@/components/ui/pill";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { getAdminUsers, requireSuperAdmin } from "@/lib/admin/queries";
 import { relativeTimeHe } from "@/lib/ui/format";
+
+export const metadata: Metadata = { title: "ניהול · משתמשים" };
 
 // "משתמשים" (SPEC §4.9): list, search, filter by institution/department/role,
 // deactivate/activate, grant/revoke Super Admin (CR 11.11.2026).

@@ -62,11 +62,11 @@ export function Logo({
 // with "Students learn together" under it. Below sm: smaller, no tagline.
 export function LogoWordmark({ className }: { className?: string }) {
   return (
-    <span dir="ltr" className={cn("flex flex-col items-start leading-none", className)}>
+    <span dir="ltr" lang="en" className={cn("flex flex-col items-start leading-none", className)}>
       <span className="bg-[linear-gradient(90deg,#3d7fe8_0%,#3d8fe0_45%,#43b38a_100%)] bg-clip-text text-[24px] font-extrabold tracking-[-0.5px] text-transparent sm:text-[30px]">
         StuGether
       </span>
-      <span className="mt-[3px] hidden text-xs tracking-[0.3px] text-[#8a9bb0] sm:block">
+      <span lang="en" className="mt-[3px] hidden text-xs tracking-[0.3px] text-[#5f6f84] sm:block">
         Students learn together
       </span>
     </span>

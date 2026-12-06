@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FormError } from "@/components/ui/form-error";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthDivider, GoogleButton } from "@/components/auth/google-button";
@@ -19,19 +20,25 @@ export default function SignUpPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [error, setError] = useState<{ message: string; field: "email" | "terms" } | null>(null);
   const [isPending, startTransition] = useTransition();
+  const emailRef = useRef<HTMLInputElement>(null);
+  const termsRef = useRef<HTMLButtonElement>(null);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!agreedToTerms) {
-      toast.error("יש לאשר את תנאי השימוש ומדיניות הפרטיות");
+      setError({ message: "יש לאשר את תנאי השימוש ומדיניות הפרטיות", field: "terms" });
+      termsRef.current?.focus();
       return;
     }
+    setError(null);
 
     startTransition(async () => {
       const result = await signUpAndCheckSession(email, password);
       if (!result.ok) {
-        toast.error(result.error);
+        setError({ message: result.error ?? "ההרשמה נכשלה. נסו שוב", field: "email" });
+        emailRef.current?.focus();
         return;
       }
       if (result.hasSession) {
@@ -49,8 +56,11 @@ export default function SignUpPage() {
         <div className="space-y-1.5">
           <Label htmlFor="email">אימייל</Label>
           <Input
+            ref={emailRef}
             id="email"
             type="email"
+            aria-invalid={error?.field === "email" ? true : undefined}
+            aria-describedby={error?.field === "email" ? "signup-error" : undefined}
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -77,6 +87,9 @@ export default function SignUpPage() {
         </div>
         <label className="flex items-start gap-2 text-sm">
           <Checkbox
+            ref={termsRef}
+            aria-invalid={error?.field === "terms" ? true : undefined}
+            aria-describedby={error?.field === "terms" ? "signup-error" : undefined}
             checked={agreedToTerms}
             onCheckedChange={(checked) => setAgreedToTerms(checked === true)}
             className="mt-0.5"
@@ -85,6 +98,7 @@ export default function SignUpPage() {
             אני מאשר/ת את תנאי השימוש ואת מדיניות הפרטיות
           </span>
         </label>
+        <FormError id="signup-error" message={error?.message ?? null} />
         <Button
           type="submit"
           variant="gradient"

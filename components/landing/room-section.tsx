@@ -289,7 +289,7 @@ function BoardContent() {
       <Pointer
         className="start-[127.13px] top-[91.32px]"
         arrow="/landing/room-cursor-orange.svg"
-        tag="bg-[#e0880a]"
+        tag="bg-[#b45309]"
       >
         מאיה
       </Pointer>
@@ -393,7 +393,7 @@ function VideoSpot({ className }: { className?: string }) {
       <div className="absolute end-[62.85px] top-[24.46px] flex h-[73.63px] w-[94.003px] items-center justify-center">
         <VideoTile
           className="h-[63.512px] w-[86.911px] -rotate-7 gap-[5.014px] rounded-[11.7px] border-[0.836px] shadow-[0px_8.357px_16.714px_-8.357px_rgba(16,24,64,0.25)]"
-          avatar="size-[25.07px] bg-[#dbeafe] text-[9.193px] text-primary"
+          avatar="size-[25.07px] bg-[#dbeafe] text-[9.193px] text-[#1d4ed8]"
           tag="bg-primary px-[5.85px] py-[1.671px] text-[7.521px]"
           initials="יו"
         >
@@ -403,7 +403,7 @@ function VideoSpot({ className }: { className?: string }) {
       <div className="absolute end-[25.25px] top-[81.29px] flex h-[84.408px] w-[108.738px] items-center justify-center">
         <VideoTile
           className="h-[74.201px] w-[101.538px] rotate-6 gap-[5.858px] rounded-[13.669px] border-[0.976px] shadow-[0px_9.763px_19.527px_-9.763px_rgba(16,24,64,0.25)]"
-          avatar="size-[29.29px] bg-[#fce7f3] text-[10.74px] text-[#db2777]"
+          avatar="size-[29.29px] bg-[#fce7f3] text-[10.74px] text-[#9d174d]"
           tag="bg-[#0b1a4a] px-[6.834px] py-[1.953px] text-[8.787px]"
           initials="נו"
         >

@@ -13,7 +13,7 @@ const rubik = Rubik({
 });
 
 export const metadata: Metadata = {
-  title: "Stugether",
+  title: { template: "%s · Stugether", default: "Stugether" },
   description: "חדרי למידה קבוצתיים עם עוזר AI",
 };
 
@@ -36,6 +36,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Toaster
             dir="rtl"
             position="bottom-left"
+            // Alt+T moves focus to the toasts (sonner's default hotkey).
+            containerAriaLabel="התראות (Alt+T)"
+            toastOptions={{ closeButtonAriaLabel: "סגירת ההתראה" }}
             mobileOffset={{ bottom: "calc(76px + env(safe-area-inset-bottom))" }}
           />
         </DirectionProvider>

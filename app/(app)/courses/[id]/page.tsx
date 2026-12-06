@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRightIcon } from "lucide-react";
@@ -23,6 +25,21 @@ const TABS: CourseTab[] = ["overview", "syllabus", "rooms", "partners"];
 // Course page per Figma "עמוד קורס פנימי" (DFNpkOFVXinbU93skd5eN5, 2057:836;
 // menus open: 2057:267): sidebar (course card, sections, smart match) on the
 // start side; the main column shows the section picked in the sidebar.
+// One fetch per request, shared by the page and its <title>.
+const loadCourse = cache(getCourseDetailData);
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const user = await getCurrentUser();
+  if (!user) return { title: "קורס" };
+  const { id } = await params;
+  const data = await loadCourse(user.id, id);
+  return { title: data.course ? `${data.course.name} · קורסים` : "קורס לא נמצא" };
+}
+
 export default async function CourseDetailPage({
   params,
   searchParams,
@@ -34,7 +51,7 @@ export default async function CourseDetailPage({
   if (!user) redirect("/login");
 
   const [{ id: courseId }, { tab, sort }] = await Promise.all([params, searchParams]);
-  const data = await getCourseDetailData(user.id, courseId);
+  const data = await loadCourse(user.id, courseId);
   if (!data.course) notFound();
 
   const roomsData = data.isEnrolled ? await getRoomsPageData(user.id, { courseId }) : null;

@@ -131,14 +131,23 @@ export function LiveNotifications({ userId }: { userId: string | null }) {
       refreshBadges();
 
       if (row.type === "room_invitation") {
-        void openInvitation(row);
+        // Don't pop a dialog over what the user is doing (it would steal
+        // focus): offer it, and keep the offer until they act or dismiss it.
+        toast(row.title, {
+          description: row.body ?? undefined,
+          duration: Infinity,
+          closeButton: true,
+          action: { label: "לצפייה בהזמנה", onClick: () => void openInvitation(row) },
+        });
         return;
       }
       if (row.type === "friend_request" && row.friendship_id) {
         const friendshipId = row.friendship_id;
         toast(row.title, {
           description: row.body ?? undefined,
-          duration: 10_000,
+          // Has an action: stays until used or dismissed (WCAG 2.2.1).
+          duration: Infinity,
+          closeButton: true,
           action: {
             label: "אישור",
             onClick: () =>
@@ -153,6 +162,9 @@ export function LiveNotifications({ userId }: { userId: string | null }) {
       }
       toast(row.title, {
         description: row.body ?? undefined,
+        // Also listed under התראות, so it may go away, but not too fast.
+        duration: 15_000,
+        closeButton: true,
         action: {
           label: row.type === "direct_message" ? "לשיחה" : "לצפייה",
           onClick: () => router.push(href),

@@ -180,3 +180,11 @@ dialog input { font: inherit; padding: 10px 12px; border: 1px solid #c9d1de; bor
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* נגישות: קישור דילוג, וכפתור עצירת אנימציה */
+.skip-link { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; }
+.skip-link:focus { top: 12px; }
+main:focus { outline: none; }
+.motion-toggle { position: absolute; inset-inline-end: 16px; bottom: 16px; z-index: 3; padding: 8px 14px; min-height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,.6); background: rgba(10,20,40,.7); color: #fff; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.motion-toggle:hover { background: rgba(10,20,40,.9); }
+.motion-paused .hero *, .motion-paused .hero *::before, .motion-paused .hero *::after { animation: none !important; }

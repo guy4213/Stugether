@@ -45,7 +45,12 @@ export function UsageHeatmap({
         הודעות בחדרים, הודעות פרטיות ושאלות לעוזר, לפי שעון ישראל
       </p>
 
-      <div className="overflow-x-auto">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="מפת פעילות, גלילה לרוחב"
+        className="overflow-x-auto rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         <div
           role="table"
           aria-label="פעילות לפי יום ושעה"
@@ -53,7 +58,9 @@ export function UsageHeatmap({
           style={{ gridTemplateColumns: "3rem repeat(24, minmax(0, 1fr))" }}
         >
           <div role="row" className="contents">
-            <span role="columnheader" />
+            <span role="columnheader">
+              <span className="sr-only">יום</span>
+            </span>
             {Array.from({ length: 24 }, (_, h) => (
               <span
                 key={h}

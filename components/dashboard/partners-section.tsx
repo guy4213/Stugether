@@ -62,6 +62,11 @@ export function PartnersSection({
           {shown.length === 0 && <NoPeopleFound query={query} />}
           <ul
             aria-label="גללו לצדדים כדי לראות עוד סטודנטים"
+            // Keyboard users: bring the card that got focus fully into view
+            // (scroll snapping can otherwise leave it clipped at the edge).
+            onFocus={(e) =>
+              e.target.closest("li")?.scrollIntoView({ block: "nearest", inline: "nearest" })
+            }
             className="-mx-4 flex flex-1 snap-x snap-mandatory [scrollbar-width:thin] gap-3 overflow-x-auto overscroll-x-contain scroll-smooth px-4 pb-2 sm:-mx-1 sm:px-1"
           >
             {shown.map((p) => (

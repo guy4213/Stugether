@@ -37,7 +37,7 @@ type Card = Omit<CourseCardData, "course" | "examSortKey">;
 function Badge({ card }: { card: Card }) {
   const base =
     "inline-flex items-center gap-1.5 rounded-full px-2.5 py-[3px] text-xs font-medium before:size-1.5 before:rounded-full before:bg-current";
-  if (card.completed) return <span className={cn(base, "bg-[#f2f2f5] text-[#737885]")}>הושלם</span>;
+  if (card.completed) return <span className={cn(base, "bg-[#f2f2f5] text-[#636b7a]")}>הושלם</span>;
   if (card.examInDays !== null) {
     const when =
       card.examInDays === 0
@@ -45,7 +45,7 @@ function Badge({ card }: { card: Card }) {
         : card.examInDays === 1
           ? "מבחן מחר"
           : `מבחן בעוד ${card.examInDays} ימים`;
-    return <span className={cn(base, "bg-[#fff2db] text-[#bf7305]")}>{when}</span>;
+    return <span className={cn(base, "bg-[#fff2db] text-[#9a5a00]")}>{when}</span>;
   }
   if (card.rooms > 0) {
     return (
@@ -69,14 +69,14 @@ function Students({ card }: { card: Card }) {
     </>
   );
   if (card.partners.length === 0) {
-    return <div className="flex items-center gap-1.5 text-[13px] text-[#737885]">{label}</div>;
+    return <div className="flex items-center gap-1.5 text-[13px] text-[#636b7a]">{label}</div>;
   }
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
-        className="-mx-1 flex min-h-8 items-center gap-1.5 rounded-md px-1 text-[13px] text-[#737885] underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-primary-line"
+        className="-mx-1 flex min-h-8 items-center gap-1.5 rounded-md px-1 text-[13px] text-[#636b7a] underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-primary-line"
       >
         {label}
       </PopoverTrigger>
@@ -238,7 +238,7 @@ export function CourseCard({ card }: { card: Card }) {
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-[13px] font-medium">{done ? "סיום הקורס" : "התקדמות בקורס"}</p>
-              <p className="text-xs text-[#737885]">
+              <p className="text-xs text-[#636b7a]">
                 {p.total > 0 ? `${p.done} מתוך ${p.total} נושאים` : "עוד אין סילבוס לקורס"}
               </p>
             </div>
@@ -263,7 +263,7 @@ export function CourseCard({ card }: { card: Card }) {
       ) : (
         <div className="flex flex-col gap-1 rounded-[14px] bg-[#f5f7fb] px-3.5 py-3">
           <p className="text-[13px] font-medium">עוד לא נרשמת לקורס</p>
-          <p className="text-xs text-[#737885]">הירשמו כדי לעקוב אחרי ההתקדמות ולפתוח חדרי לימוד</p>
+          <p className="text-xs text-[#636b7a]">הירשמו כדי לעקוב אחרי ההתקדמות ולפתוח חדרי לימוד</p>
         </div>
       )}
 

@@ -98,22 +98,22 @@ export function AvatarUploader({
         {/* eslint-disable-next-line @next/next/no-img-element -- public storage URL / local blob preview */}
         <img src={shown} alt={fullName} className="size-full object-cover" />
       </span>
+      {/* The input sits inside its label so the label's ring shows on keyboard focus. */}
       <label
         htmlFor={AVATAR_INPUT_ID}
-        aria-label="העלאת תמונת פרופיל"
-        aria-disabled={isPending}
-        className="absolute bottom-1 left-1 flex size-10 cursor-pointer items-center justify-center rounded-full border-3 border-white bg-primary-strong text-white hover:bg-primary has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+        className="absolute bottom-1 left-1 flex size-10 cursor-pointer items-center justify-center rounded-full border-3 border-white bg-primary-strong text-white hover:bg-primary has-[:disabled]:cursor-wait has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring"
       >
         <CameraIcon className="size-[18px]" strokeWidth={2} aria-hidden />
+        <span className="sr-only">העלאת תמונת פרופיל</span>
+        <input
+          id={AVATAR_INPUT_ID}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          disabled={isPending}
+          onChange={handleFileChange}
+        />
       </label>
-      <input
-        id={AVATAR_INPUT_ID}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="sr-only"
-        disabled={isPending}
-        onChange={handleFileChange}
-      />
     </div>
   );
 

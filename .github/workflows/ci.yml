@@ -12,7 +12,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -30,3 +30,15 @@ jobs:
           # Build needs values to exist; real ones live in Vercel.
           NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+
+      # Accessibility regression check (axe, WCAG 2.2 AA) on the pages that
+      # render without a database. See scripts/a11y-check.mjs.
+      - run: npx playwright install --with-deps chromium
+      - name: Accessibility check
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+        run: |
+          npm run start -- -p 3000 &
+          npx --yes wait-on@8 -t 60000 http-get://localhost:3000/accessibility
+          npm run a11y

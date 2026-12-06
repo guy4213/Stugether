@@ -87,7 +87,7 @@ export function CatalogManager({
   );
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[340px_1fr]">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
       {/* Institutions */}
       <Card title="מוסדות">
         <ul className="flex flex-col">
@@ -249,7 +249,7 @@ function CreateForm({
           aria-label={f.placeholder}
           required={!f.optional}
           maxLength={200}
-          className="h-10 min-w-40 flex-1"
+          className="h-10 min-w-0 flex-[1_1_10rem]"
         />
       ))}
       <Button type="submit" variant="soft" size="chip" disabled={pending}>

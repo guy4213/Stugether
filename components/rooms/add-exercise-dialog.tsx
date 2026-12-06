@@ -144,6 +144,7 @@ export function AddExerciseDialog({
               accept="image/png,image/jpeg,image/webp,application/pdf"
               className="sr-only"
               tabIndex={-1}
+              aria-label="קובץ התרגיל"
               onChange={(e) => {
                 pickFile(e.target.files?.[0]);
                 e.target.value = "";

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ActivityIcon,
@@ -14,6 +15,8 @@ import { StatTile } from "@/components/admin/stat-tile";
 import { UsageBarChart, dayLabel } from "@/components/admin/usage-bar-chart";
 import { UsageHeatmap } from "@/components/admin/usage-heatmap";
 import { USAGE_PERIODS, getAdminUsage, parseUsagePeriod } from "@/lib/admin/queries";
+
+export const metadata: Metadata = { title: "ניהול · שימוש" };
 
 const nf = new Intl.NumberFormat("he-IL");
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -316,7 +319,14 @@ function TableCard({
     <section className="overflow-hidden rounded-[22px] border border-border bg-white shadow-card">
       <h2 className="border-b border-divider px-5 py-4 text-lg font-bold">{title}</h2>
       {children ? (
-        <div className="overflow-x-auto">{children}</div>
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={title}
+          className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        >
+          {children}
+        </div>
       ) : (
         <p className="px-5 py-8 text-center text-sm text-muted-foreground">{empty}</p>
       )}

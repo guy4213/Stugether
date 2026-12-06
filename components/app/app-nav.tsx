@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  AccessibilityIcon,
   BellIcon,
   BookOpenIcon,
   ChartColumnIcon,
@@ -30,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { signOutAndRedirect } from "@/lib/auth/session-actions";
+import { ACCESSIBILITY_PATH } from "@/lib/accessibility/statement";
 
 type NavLink = { href: string; label: string; short: string; icon: LucideIcon };
 
@@ -85,7 +87,10 @@ function IconLink({
     >
       <Icon className="size-6" strokeWidth={1.8} aria-hidden />
       {count > 0 && (
-        <span className="absolute start-0.5 -top-0.5 flex h-4 min-w-5 items-center justify-center rounded-full bg-[#f0384f] px-1.5 text-[11px] leading-none font-bold text-white">
+        <span
+          aria-hidden
+          className="absolute start-0.5 -top-0.5 flex h-4 min-w-5 items-center justify-center rounded-full bg-[#e11d48] px-1.5 text-[11px] leading-none font-bold text-white"
+        >
           {count > 99 ? "99+" : count}
         </span>
       )}
@@ -98,6 +103,7 @@ function SearchBox({ className }: { className?: string }) {
   return (
     <form
       role="search"
+      aria-label="חיפוש באתר"
       className={className}
       onSubmit={(e) => {
         e.preventDefault();
@@ -166,14 +172,16 @@ export function AppNav(props: ShellProps) {
             </Link>
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem asChild>
+          <Link href={ACCESSIBILITY_PATH}>
+            <AccessibilityIcon />
+            הצהרת נגישות
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild variant="destructive">
-          <form action={signOutAndRedirect} className="w-full">
-            <button type="submit" className="flex w-full items-center gap-2">
-              <LogOutIcon className="size-4" />
-              התנתקות
-            </button>
-          </form>
+        <DropdownMenuItem variant="destructive" onSelect={() => void signOutAndRedirect()}>
+          <LogOutIcon className="size-4" />
+          התנתקות
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -182,8 +190,9 @@ export function AppNav(props: ShellProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#edf0f5] bg-white">
       <div className="mx-auto flex h-[72px] max-w-[1440px] items-center gap-3 px-4 sm:px-8 lg:gap-6 xl:px-12">
-        <Link href="/dashboard" aria-label="StuGether — דף הבית" className="shrink-0 rounded-lg">
+        <Link href="/dashboard" className="shrink-0 rounded-lg">
           <LogoWordmark />
+          <span className="sr-only"> — דף הבית</span>
         </Link>
 
         <nav aria-label="ניווט ראשי" className="hidden items-center gap-1.5 lg:flex">

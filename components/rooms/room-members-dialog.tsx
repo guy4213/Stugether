@@ -207,7 +207,11 @@ export function RoomMembersDialog({
                   <PeopleSearchInput value={query} onChange={setQuery} />
                 )}
                 {candidates.length === 0 && <NoPeopleFound query={query} />}
-                <ul className="flex max-h-56 flex-col gap-0.5 overflow-y-auto">
+                <ul
+                  aria-label="סטודנטים להזמנה"
+                  tabIndex={0}
+                  className="flex max-h-56 flex-col gap-0.5 overflow-y-auto rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
                   {candidates.map((c) => {
                     const checked = selected.includes(c.id);
                     const disabled = !checked && selected.length >= maxSelect;

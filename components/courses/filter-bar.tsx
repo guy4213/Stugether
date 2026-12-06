@@ -176,7 +176,7 @@ export function CoursesFilterBar({ departments }: { departments: Department[] })
           </Chip>
         ))}
       </div>
-      <label className="flex shrink-0 items-center gap-3 text-base text-[#737885]">
+      <label className="flex shrink-0 items-center gap-3 text-base text-[#636b7a]">
         מיון
         <span className="relative">
           <select

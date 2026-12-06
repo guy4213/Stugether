@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { CloseRoomButton } from "@/components/admin/close-room-button";
 import { FilterForm, SELECT_CLASS } from "@/components/admin/filter-form";
 import { Pill } from "@/components/ui/pill";
 import { getAdminRooms } from "@/lib/admin/queries";
 import { relativeTimeHe } from "@/lib/ui/format";
+
+export const metadata: Metadata = { title: "ניהול · חדרים" };
 
 const STATUS_LABEL = { active: "פעיל", closed: "סגור" } as const;
 const STATUSES = ["active", "closed"] as const;
@@ -40,7 +43,14 @@ export default async function AdminRoomsPage({
 
       <p className="text-sm text-muted-foreground">{rooms.length} חדרים</p>
 
-      <div className="overflow-x-auto rounded-[22px] border border-border bg-white shadow-card">
+      <div
+        // Wide table: scrolls sideways on small screens, and is focusable so
+        // keyboard users can scroll it too.
+        tabIndex={0}
+        role="region"
+        aria-label="טבלת חדרים"
+        className="overflow-x-auto rounded-[22px] border border-border bg-white shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         {rooms.length === 0 ? (
           <p className="px-6 py-12 text-center text-muted-foreground">לא נמצאו חדרים</p>
         ) : (

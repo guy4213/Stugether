@@ -222,7 +222,7 @@ export function CallPanel({
   const tileList = (
     <ul
       className={cn(
-        "flex min-h-0",
+        "flex min-h-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring",
         stage
           ? "flex-row gap-2 overflow-x-auto"
           : focus
@@ -230,6 +230,8 @@ export function CallPanel({
             : "flex-col gap-4 overflow-y-auto",
       )}
       aria-label="משתתפים"
+      // Scrolls when the call is crowded: focusable so the keyboard can scroll it.
+      tabIndex={0}
     >
       {tiles.map((t) => (
         <li
@@ -277,7 +279,11 @@ export function CallPanel({
               {t.state.screen && (
                 <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold">מסך</span>
               )}
-              <span className="ms-auto" aria-label={t.state.mic ? "מיקרופון פעיל" : "מושתק/ת"}>
+              <span
+                className="ms-auto"
+                role="img"
+                aria-label={t.state.mic ? "מיקרופון פעיל" : "מושתק/ת"}
+              >
                 {t.state.mic ? (
                   <MicIcon className={stage ? "size-3" : "size-4"} aria-hidden />
                 ) : (
@@ -290,7 +296,7 @@ export function CallPanel({
             </div>
           )}
           {!focus && !stage && !t.online && (
-            <span className="absolute start-3 top-2 rounded-full bg-white/90 px-2 text-[11px] text-muted-foreground">
+            <span className="absolute start-3 top-2 rounded-full bg-white px-2 text-[11px] text-foreground">
               לא מחובר/ת
             </span>
           )}
@@ -418,7 +424,7 @@ export function CallPanel({
               type="button"
               onClick={leave}
               disabled={leaving}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-rose-soft text-base font-medium text-rose transition-colors hover:bg-[#fcd0d5] disabled:opacity-50"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-rose-soft text-base font-medium text-rose-ink transition-colors hover:bg-[#fcd0d5] disabled:opacity-50"
             >
               יציאה מהחדר
               <LogOutIcon className="size-4 rtl:-scale-x-100" aria-hidden />

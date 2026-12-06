@@ -11,6 +11,7 @@ import { RoomSection } from "@/components/landing/room-section";
 import { FaqChat } from "@/components/landing/faq-chat";
 import { JoinSection } from "@/components/landing/join-section";
 import { getCurrentUser } from "@/lib/auth/session";
+import { SiteFooter } from "@/components/app/site-footer";
 
 export const metadata: Metadata = {
   title: "StuGether — לומדים ביחד",
@@ -36,14 +37,19 @@ export default async function HomePage() {
         <JoinSection isAuthed={isAuthed} />
       </main>
 
+      <SiteFooter className="pb-28 lg:pb-4" />
+
       {/* Floating "ask us" button (bottom-left in the design). */}
-      <a
-        href="#faq"
-        aria-label="יש שאלה? StudMate עונה"
-        className="fixed end-4 bottom-4 z-40 rounded-full outline-offset-3 focus-visible:outline-3 focus-visible:outline-lp-ink lg:end-[45px] lg:bottom-9"
-      >
-        <Image src="/landing/mail-button.svg" alt="" width={88} height={88} />
-      </a>
+      <aside aria-label="שאלות נפוצות">
+        <a
+          href="#faq"
+          aria-label="יש שאלה? StudMate עונה"
+          title="יש שאלה? StudMate עונה"
+          className="fixed end-4 bottom-4 z-40 rounded-full outline-offset-3 focus-visible:outline-3 focus-visible:outline-lp-ink lg:end-[45px] lg:bottom-9"
+        >
+          <Image src="/landing/mail-button.svg" alt="" width={88} height={88} />
+        </a>
+      </aside>
     </div>
   );
 }

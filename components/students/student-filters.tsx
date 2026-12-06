@@ -136,7 +136,7 @@ export function StudentFilters({
             {current ? current.name : bare ? label : `${label}: הכל`}
           </SelectValue>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent aria-label={label}>
           <SelectItem value={ALL}>{label}: הכל</SelectItem>
           {options.map((o) => (
             <SelectItem key={o.id} value={o.id}>

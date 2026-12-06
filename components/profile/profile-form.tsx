@@ -31,6 +31,7 @@ import {
   TRACK_LABEL,
 } from "@/lib/constants/profile-options";
 import { cn } from "cn";
+import { FormError } from "@/components/ui/form-error";
 import type { Institution, Faculty, Department } from "@/lib/repositories/catalog";
 import type { Profile } from "@/lib/repositories/profiles";
 
@@ -84,7 +85,7 @@ export function ProfileForm({
   // double-run effects, so compare identity instead.
   useEffect(() => {
     if (state === initialState) return;
-    if (state.ok === false && state.error) toast.error(state.error);
+    if (state.ok === false && state.error) toast.error(state.error); // also shown in place, below
     if (state.ok === true) toast.success("הפרופיל עודכן בהצלחה");
   }, [state]);
 
@@ -195,7 +196,9 @@ export function ProfileForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label className="text-sm font-semibold">מוסד לימודים</Label>
+          <Label htmlFor="pf-institution" className="text-sm font-semibold">
+            מוסד לימודים
+          </Label>
           {/* One active institution (H.I.T only, client QA 12.11.2026): nothing to pick. */}
           {institutions.length === 1 && institutionId === institutions[0].id ? (
             <span className="flex h-[50px] items-center rounded-[14px] border-[1.5px] border-border bg-surface-2 px-4 text-[15px]">
@@ -203,12 +206,15 @@ export function ProfileForm({
             </span>
           ) : (
             <Select value={institutionId} onValueChange={handleInstitutionChange}>
-              <SelectTrigger className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]">
+              <SelectTrigger
+                id="pf-institution"
+                className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]"
+              >
                 <SelectValue placeholder="בחר/י מוסד לימודים">
                   {institutions.find((i) => i.id === institutionId)?.name}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent aria-label="מוסד לימודים">
                 {institutions.map((inst) => (
                   <SelectItem key={inst.id} value={inst.id}>
                     {inst.name}
@@ -220,18 +226,23 @@ export function ProfileForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label className="text-sm font-semibold">פקולטה</Label>
+          <Label htmlFor="pf-faculty" className="text-sm font-semibold">
+            פקולטה
+          </Label>
           <Select
             value={facultyId}
             onValueChange={handleFacultyChange}
             disabled={!institutionId || isCatalogLoading}
           >
-            <SelectTrigger className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]">
+            <SelectTrigger
+              id="pf-faculty"
+              className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]"
+            >
               <SelectValue placeholder="בחר/י פקולטה">
                 {faculties.find((f) => f.id === facultyId)?.name}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent aria-label="פקולטה">
               {faculties.map((fac) => (
                 <SelectItem key={fac.id} value={fac.id}>
                   {fac.name}
@@ -242,18 +253,23 @@ export function ProfileForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label className="text-sm font-semibold">מחלקה</Label>
+          <Label htmlFor="pf-department" className="text-sm font-semibold">
+            מחלקה
+          </Label>
           <Select
             value={departmentId}
             onValueChange={(v) => v && setDepartmentId(v)}
             disabled={!facultyId}
           >
-            <SelectTrigger className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]">
+            <SelectTrigger
+              id="pf-department"
+              className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]"
+            >
               <SelectValue placeholder="בחר/י מחלקה">
                 {departments.find((d) => d.id === departmentId)?.name}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent aria-label="מחלקה">
               {departmentsForFaculty.map((dept) => (
                 <SelectItem key={dept.id} value={dept.id}>
                   {dept.name}
@@ -264,12 +280,17 @@ export function ProfileForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label className="text-sm font-semibold">עיר</Label>
+          <Label htmlFor="pf-city" className="text-sm font-semibold">
+            עיר
+          </Label>
           <Select value={city} onValueChange={(v) => v && setCity(v)}>
-            <SelectTrigger className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]">
+            <SelectTrigger
+              id="pf-city"
+              className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]"
+            >
               <SelectValue placeholder="בחר/י עיר">{city || undefined}</SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent aria-label="עיר">
               {ISRAELI_CITIES.map((c) => (
                 <SelectItem key={c} value={c}>
                   {c}
@@ -280,14 +301,19 @@ export function ProfileForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label className="text-sm font-semibold">שנת לימודים</Label>
+          <Label htmlFor="pf-year" className="text-sm font-semibold">
+            שנת לימודים
+          </Label>
           <Select value={studyYear} onValueChange={(v) => v && setStudyYear(v)}>
-            <SelectTrigger className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]">
+            <SelectTrigger
+              id="pf-year"
+              className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]"
+            >
               <SelectValue placeholder="בחר/י שנה">
                 {studyYear ? `שנה ${studyYear}` : undefined}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent aria-label="שנת לימודים">
               {STUDY_YEARS.map((year) => (
                 <SelectItem key={year} value={String(year)}>
                   שנה {year}
@@ -298,14 +324,19 @@ export function ProfileForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label className="text-sm font-semibold">מסלול לימודים</Label>
+          <Label htmlFor="pf-track" className="text-sm font-semibold">
+            מסלול לימודים
+          </Label>
           <Select value={track} onValueChange={(v) => v && setTrack(v)}>
-            <SelectTrigger className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]">
+            <SelectTrigger
+              id="pf-track"
+              className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]"
+            >
               <SelectValue placeholder="בחר/י מסלול">
                 {track ? TRACK_LABEL[track as keyof typeof TRACK_LABEL] : undefined}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent aria-label="מסלול לימודים">
               {STUDY_TRACKS.map((t) => (
                 <SelectItem key={t} value={t}>
                   {TRACK_LABEL[t]}
@@ -316,14 +347,19 @@ export function ProfileForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label className="text-sm font-semibold">סמסטר נוכחי</Label>
+          <Label htmlFor="pf-semester" className="text-sm font-semibold">
+            סמסטר נוכחי
+          </Label>
           <Select value={semester} onValueChange={(v) => v && setSemester(v)}>
-            <SelectTrigger className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]">
+            <SelectTrigger
+              id="pf-semester"
+              className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-[15px] text-foreground shadow-none data-[size=default]:h-[50px]"
+            >
               <SelectValue placeholder="בחר/י סמסטר">
                 {semester ? SEMESTER_LABEL[Number(semester)] : undefined}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent aria-label="סמסטר נוכחי">
               {SEMESTERS.map((s) => (
                 <SelectItem key={s} value={String(s)}>
                   {SEMESTER_LABEL[s]}
@@ -379,6 +415,10 @@ export function ProfileForm({
         />
       </div>
 
+      <FormError
+        id="profile-error"
+        message={state !== initialState && state.ok === false ? (state.error ?? null) : null}
+      />
       <div className="flex items-center gap-2.5 border-t border-divider pt-5">
         <Button
           type="submit"

@@ -55,6 +55,31 @@ document.querySelectorAll('[data-youtube]').forEach((button) => {
 // "להרשמה מוקדמת" בראש הדף מוביל לאזור "חודשיים במתנה", ומשם פותחים את הטופס
 document.querySelectorAll('[data-goto]').forEach((button) => {
   button.addEventListener('click', () => {
-    document.getElementById(button.dataset.goto).scrollIntoView({ block: 'center' });
+    const target = document.getElementById(button.dataset.goto);
+    target.scrollIntoView({ block: 'center' });
+    // גם הפוקוס עובר לשם, כדי שמשתמשי מקלדת וקורא מסך ימשיכו מהמקום הנכון
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
   });
 });
+
+// כפתור "עצירת אנימציה" (WCAG 2.2.2): עוצר את כל התנועה ב-hero, ונזכר בבחירה
+(() => {
+  const toggle = document.querySelector('.motion-toggle');
+  if (!toggle) return;
+  const KEY = 'stugether-motion-paused';
+  function apply(paused) {
+    document.documentElement.classList.toggle('motion-paused', paused);
+    toggle.setAttribute('aria-pressed', String(paused));
+    toggle.textContent = paused ? 'הפעלת אנימציה' : 'עצירת אנימציה';
+    document.dispatchEvent(new CustomEvent('motionchange'));
+  }
+  let saved = false;
+  try { saved = localStorage.getItem(KEY) === '1'; } catch {}
+  if (saved) apply(true);
+  toggle.addEventListener('click', () => {
+    const paused = !document.documentElement.classList.contains('motion-paused');
+    try { localStorage.setItem(KEY, paused ? '1' : '0'); } catch {}
+    apply(paused);
+  });
+})();

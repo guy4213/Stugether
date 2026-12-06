@@ -20,14 +20,14 @@ export function SectionHeader({
 }) {
   const Arrow = link?.chevron ? ChevronLeftIcon : ArrowLeftIcon;
   return (
-    <div className="flex min-h-9 items-center justify-between gap-3">
-      <div className="flex items-center gap-2.5">
+    <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2.5">
         <h2 id={id} className="text-xl font-extrabold">
           {title}
         </h2>
         {extra}
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         {actions}
         {link && (
           <Link

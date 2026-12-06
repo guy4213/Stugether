@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { CourseSearchBox, CoursesFilterBar } from "@/components/courses/filter-bar";
@@ -11,6 +12,8 @@ import {
   parseCourseView,
   type CourseCardData,
 } from "@/lib/courses/queries";
+
+export const metadata: Metadata = { title: "קורסים" };
 
 const CONTAINER = "mx-auto w-full max-w-[1440px] px-4 sm:px-8 xl:px-12";
 const GRID = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 min-[87.5rem]:grid-cols-4";
@@ -199,7 +202,7 @@ export default async function CoursesPage({
 
 function EmptyBox({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-[22px] border-2 border-dashed border-[#dbe5f5] bg-white/60 p-8 text-center text-[#737885]">
+    <p className="rounded-[22px] border-2 border-dashed border-[#dbe5f5] bg-white/60 p-8 text-center text-[#636b7a]">
       {children}
     </p>
   );

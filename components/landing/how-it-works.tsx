@@ -98,7 +98,7 @@ function CourseSearchMock() {
     <div className="absolute inset-x-0 top-[77px] isolate mx-auto flex w-[254px] flex-col items-center font-lp-ui">
       <div className="relative z-[2] -mb-[11.113px] flex h-[36.513px] w-[254px] items-center gap-[6.35px] rounded-[11.113px] bg-white py-[3.175px] ps-[9.525px] pe-[3.175px] drop-shadow-[0px_6.35px_8.731px_rgba(37,99,235,0.14)]">
         <Image src="/landing/how-icon-search.svg" alt="" width={11.9062} height={11.9062} />
-        <span className="flex-1 text-start text-[9.525px] text-[#828282]">
+        <span className="flex-1 text-start text-[9.525px] text-[#636b7a]">
           חיפוש קורס לפי שם או קוד
         </span>
         <span className="flex h-[30.163px] items-center rounded-[8.731px] bg-linear-to-r from-[#4796d0] to-primary px-[12.7px] text-[9.525px] font-extrabold text-white">
@@ -135,7 +135,7 @@ function CourseSearchMock() {
             <Image src="/landing/how-icon-people.svg" alt="" width={10.3188} height={10.3188} />
             <span>8 סטודנטים בקורס</span>
           </span>
-          <span className="rounded-full bg-[#fff3dd] px-[6.35px] py-[1.587px] text-[7.144px] font-bold text-[#e0880a]">
+          <span className="rounded-full bg-[#fff3dd] px-[6.35px] py-[1.587px] text-[7.144px] font-bold text-[#9a4a10]">
             ● מבחן בעוד 3 ימים
           </span>
         </div>
@@ -198,7 +198,7 @@ function PartnerMatchMock() {
 
 function CourseTag({ check, children }: { check: string; children: React.ReactNode }) {
   return (
-    <span className="flex items-center gap-[2.8px] rounded-full bg-[#dcffe4] px-[7.467px] py-[1.867px] text-[8.4px] font-bold text-[#10b964]">
+    <span className="flex items-center gap-[2.8px] rounded-full bg-[#dcffe4] px-[7.467px] py-[1.867px] text-[8.4px] font-bold text-[#047a44]">
       <Image src={check} alt="" width={8.4} height={6.53333} />
       {children}
     </span>
@@ -215,7 +215,7 @@ function RoomMock() {
           <span className="rounded-full bg-lp-pale px-[7.518px] py-[1.88px] text-[8.458px] font-bold text-primary">
             אלגברה לינארית
           </span>
-          <span className="rounded-full bg-[#dcffe4] px-[7.518px] py-[1.88px] text-[8.458px] font-bold text-[#10b964]">
+          <span className="rounded-full bg-[#dcffe4] px-[7.518px] py-[1.88px] text-[8.458px] font-bold text-[#047a44]">
             ● פעיל
           </span>
         </div>
@@ -229,9 +229,9 @@ function RoomMock() {
         </div>
         <div className="flex w-full items-center justify-between border-t-[0.94px] border-[#eef1f6] pt-[11.277px]">
           <span className="isolate flex items-start">
-            <MiniAvatar className="z-[1] -me-[7.518px] bg-[#fff3dd] text-[#e0880a]">דא</MiniAvatar>
-            <MiniAvatar className="z-[2] -me-[7.518px] bg-[#dce7fb] text-primary">יל</MiniAvatar>
-            <MiniAvatar className="z-[3] bg-[#fce4ec] text-[#c2366b]">מפ</MiniAvatar>
+            <MiniAvatar className="z-[1] -me-[7.518px] bg-[#fff3dd] text-[#9a4a10]">דא</MiniAvatar>
+            <MiniAvatar className="z-[2] -me-[7.518px] bg-[#dce7fb] text-[#1d4ed8]">יל</MiniAvatar>
+            <MiniAvatar className="z-[3] bg-[#fce4ec] text-[#a3195b]">מפ</MiniAvatar>
           </span>
           <span className="rounded-full bg-primary px-[12.217px] py-[6.578px] text-[10.337px] font-extrabold text-white">
             ← כניסה לחדר

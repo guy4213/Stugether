@@ -61,7 +61,7 @@ export function AvatarStack({
       {extra > 0 && (
         <span
           className={cn(
-            "flex items-center justify-center rounded-full bg-violet-soft font-bold text-violet",
+            "flex items-center justify-center rounded-full bg-violet-soft font-bold text-violet-ink",
             sizeClass,
             borderClassName,
           )}

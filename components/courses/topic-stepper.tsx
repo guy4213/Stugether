@@ -183,7 +183,11 @@ export function TopicStepper({
                   <PopoverTrigger className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-white/60">
                     {step}
                   </PopoverTrigger>
-                  <PopoverContent align="center" className="w-48 p-1.5">
+                  <PopoverContent
+                    align="center"
+                    aria-label={`עדכון התקדמות: ${topic.title}`}
+                    className="w-48 p-1.5"
+                  >
                     <p className="px-2 py-1.5 text-sm font-semibold">{topic.title}</p>
                     <StepAction
                       disabled={topic.state === "mastered"}

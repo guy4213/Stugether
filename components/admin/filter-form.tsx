@@ -16,7 +16,11 @@ export function FilterForm({
   children?: React.ReactNode;
 }) {
   return (
-    <form role="search" className="flex flex-wrap items-center gap-2">
+    <form
+      role="search"
+      aria-label={searchPlaceholder}
+      className="flex flex-wrap items-center gap-2"
+    >
       <label className="flex h-10 min-w-56 grow items-center gap-2 rounded-xl border border-border bg-white px-3 focus-within:border-primary-line sm:grow-0">
         <SearchIcon className="size-4 text-muted-foreground" aria-hidden />
         <input

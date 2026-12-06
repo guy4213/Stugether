@@ -4,7 +4,7 @@ import { OnboardingClient } from "@/components/onboarding/onboarding-client";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getOnboardingData } from "@/lib/onboarding/queries";
 
-export const metadata: Metadata = { title: "בואו נכיר · Stugether" };
+export const metadata: Metadata = { title: "בואו נכיר" };
 
 // The signup wizard (SPEC §4.1). Outside the (app) group: no top nav, and the
 // (app) layout sends every student who hasn't finished it here. Demo mode

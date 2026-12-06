@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { AlertTriangleIcon, CoinsIcon, SparklesIcon, TextIcon } from "lucide-react";
 import { AiSettingsForm } from "@/components/admin/ai-settings-form";
 import { StatTile } from "@/components/admin/stat-tile";
 import { getAdminAi } from "@/lib/admin/queries";
 import { relativeTimeHe } from "@/lib/ui/format";
+
+export const metadata: Metadata = { title: "ניהול · עוזר AI" };
 
 const nf = new Intl.NumberFormat("he-IL");
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });

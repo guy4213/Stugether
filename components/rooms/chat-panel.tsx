@@ -457,9 +457,15 @@ export function ChatPanel({
       <div
         ref={scrollRef}
         onScroll={onScroll}
-        className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-3 sm:px-6"
+        className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-6"
+        // A log: new messages are announced, and keyboard users can focus it to
+        // scroll. Busy while older messages load, so they are not read out.
+        role="log"
+        aria-label="הודעות החדר"
+        tabIndex={0}
         aria-live="polite"
         aria-relevant="additions"
+        aria-busy={loadingOlder || undefined}
       >
         {!isMember && (
           <p className="rounded-xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">

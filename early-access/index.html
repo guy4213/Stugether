@@ -15,13 +15,15 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#top">דילוג לתוכן הראשי</a>
+
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="#top">
+      <a class="brand" href="#top" aria-label="StuGether, Students Learn Together – לראש העמוד">
         <span class="brand-logo"><img src="assets/logo-full.png" alt="StuGether"></span>
         <span class="brand-tag" dir="ltr">Students Learn Together</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="ניווט ראשי">
         <a href="#how">איך זה עובד</a>
         <a href="#faq">שאלות ותשובות</a>
         <button class="btn btn-outline" data-goto="join">להרשמה מוקדמת</button>
@@ -29,11 +31,12 @@
     </div>
   </header>
 
-  <main id="top">
+  <main id="top" tabindex="-1">
     <section class="hero">
       <div class="lights" aria-hidden="true"><i style="--s:760px;--l:-8%;--t:8%;--c:rgba(34,211,238,.26);--d:-30"></i><i style="--s:560px;--l:18%;--t:55%;--c:rgba(74,222,128,.22);--d:-18"></i><i style="--s:640px;--l:62%;--t:-30%;--c:rgba(76,110,245,.34);--d:-12"></i><i style="--s:260px;--l:44%;--t:12%;--c:rgba(45,212,191,.2);--d:-48"></i></div>
       <div class="floor" aria-hidden="true"></div>
       <canvas class="particles" aria-hidden="true"></canvas>
+      <button type="button" class="motion-toggle" aria-pressed="false">עצירת אנימציה</button>
       <div class="wrap hero-inner">
         <div class="hero-copy">
           <h1>לומדים יחד עם<br>אנשים מהקורס</h1>
@@ -237,14 +240,13 @@
   <footer class="footer">
     <div class="wrap footer-inner" dir="ltr">
       <div class="footer-brand">
-        <a class="footer-logo" href="#top" aria-label="חזרה לראש העמוד">
+        <a class="footer-logo" href="#top" aria-label="StuGether, Students Learn Together – חזרה לראש העמוד">
           <img src="assets/logo.png" alt="StuGether">
           <span>Students Learn Together</span>
         </a>
       </div>
-      <nav dir="rtl">
-        <a>מדיניות פרטיות</a>
-        <a>תנאי שימוש</a>
+      <nav dir="rtl" aria-label="קישורי מידע">
+        <a href="accessibility.html">הצהרת נגישות</a>
       </nav>
     </div>
   </footer>

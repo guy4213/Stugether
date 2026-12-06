@@ -188,7 +188,7 @@ function CourseRoomCard({
           </span>
         )}
         {room.status === "live" && (
-          <span className={cn(badge, "ms-auto bg-cp-green-tint font-bold text-cp-green")}>
+          <span className={cn(badge, "ms-auto bg-cp-green-tint font-bold text-cp-green-ink")}>
             <span className="size-[6.5px] rounded-full bg-current" aria-hidden />
             פעיל
           </span>
@@ -238,7 +238,7 @@ function CourseRoomCard({
               <span
                 tabIndex={0}
                 aria-describedby={`tip-${room.id}-${p.id}`}
-                className="block rounded-full outline-none"
+                className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 <PersonAvatar
                   id={p.id}
@@ -270,7 +270,7 @@ function CourseRoomCard({
             </li>
           ))}
           {extra > 0 && (
-            <li className="-ms-[8.72px] flex size-[34.9px] items-center justify-center rounded-full border-2 border-white bg-violet-soft text-[11px] font-bold text-violet">
+            <li className="-ms-[8.72px] flex size-[34.9px] items-center justify-center rounded-full border-2 border-white bg-violet-soft text-[11px] font-bold text-violet-ink">
               +{extra}
             </li>
           )}
@@ -374,7 +374,7 @@ function DirectoryRoomCard({ room }: { room: RoomCardData }) {
             />
           ))}
           {extra > 0 && (
-            <span className="-ms-2 flex size-9 items-center justify-center rounded-full border-2 border-white bg-violet-soft text-[11px] font-bold text-violet">
+            <span className="-ms-2 flex size-9 items-center justify-center rounded-full border-2 border-white bg-violet-soft text-[11px] font-bold text-violet-ink">
               +{extra}
             </span>
           )}

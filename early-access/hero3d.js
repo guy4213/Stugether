@@ -220,13 +220,15 @@ export async function mount(hero, scene3, { calm }) {
   }
   function run() {
     cancelAnimationFrame(frame);
-    if (calm) render(performance.now());
+    const paused = document.documentElement.classList.contains('motion-paused');
+    if (calm || paused) render(performance.now());
     else if (onScreen && !document.hidden) frame = requestAnimationFrame(loop);
   }
 
   new ResizeObserver(() => { resize(); if (calm) run(); }).observe(canvas);
   new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; run(); }).observe(hero);
   document.addEventListener('visibilitychange', run);
+  document.addEventListener('motionchange', run);
   canvas.addEventListener('webglcontextlost', () => {
     cancelAnimationFrame(frame);
     scene3.classList.remove('gl-on');

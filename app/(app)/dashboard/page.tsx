@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PlusIcon } from "lucide-react";
 import { MyCourseCard } from "@/components/dashboard/course-cards";
@@ -11,6 +12,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getDashboardData } from "@/lib/dashboard/queries";
 import { getMyFriendStates } from "@/lib/friends/queries";
 import { getCourseActivity } from "@/lib/activity/queries";
+
+export const metadata: Metadata = { title: "בית" };
 
 // Dashboard (redesign 07.11.2026): three rows, each a main block with a side
 // block next to it — partners | my progress, study rooms | recent activity,

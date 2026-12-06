@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { StudentCard } from "@/components/students/student-card";
@@ -13,6 +14,8 @@ import {
   type StudyTime,
   type StudyTrack,
 } from "@/lib/constants/profile-options";
+
+export const metadata: Metadata = { title: "סטודנטים" };
 
 // Student directory (Change Request 13.10.2026; Figma "כרטיסיות סטודנטים"
 // 30.10.2026): every student on the platform, best match first.

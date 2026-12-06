@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRightIcon } from "lucide-react";
 import { ActivityList } from "@/components/activity/activity-list";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getCourseActivity } from "@/lib/activity/queries";
+
+export const metadata: Metadata = { title: "פעילות אחרונה" };
 
 const PAGE_SIZE = 30;
 

@@ -110,7 +110,7 @@ export function RoomsFilters({ courses }: { courses: { id: string; name: string 
               {course ? course.name : "כל הקורסים"}
             </SelectValue>
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent aria-label="קורס">
             <SelectItem value={ALL}>כל הקורסים</SelectItem>
             {courses.map((c) => (
               <SelectItem key={c.id} value={c.id}>

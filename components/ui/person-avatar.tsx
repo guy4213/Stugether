@@ -41,7 +41,8 @@ export function PersonAvatar({
   return (
     <span
       role="img"
-      aria-label={name}
+      // The green dot is colour only: say it in the name too (WCAG 1.4.1).
+      aria-label={online ? `${name}, מחובר/ת עכשיו` : name}
       className={cn(
         "relative inline-flex size-10 shrink-0 rounded-full text-sm",
         ring && "bg-brand-diag p-0.5",

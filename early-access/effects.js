@@ -117,7 +117,8 @@
   }
   function run() {
     cancelAnimationFrame(frame);
-    const active = visible && !document.hidden;
+    const paused = document.documentElement.classList.contains('motion-paused');
+    const active = visible && !document.hidden && !paused;
     hero.classList.toggle('paused', !active);
     if (active && ctx) draw();
   }
@@ -129,5 +130,6 @@
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(hero);
   }
   document.addEventListener('visibilitychange', run);
+  document.addEventListener('motionchange', run);
   run();
 })();

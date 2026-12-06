@@ -471,9 +471,13 @@ export function DirectChat({
           onScroll={onScroll}
           // The thread fades out at its top and bottom edges (a mask, so it
           // works over the backdrop's halos too).
-          className="flex min-h-0 flex-1 flex-col overflow-y-auto [mask-image:linear-gradient(180deg,transparent,#000_14px,#000_calc(100%-28px),transparent)] px-3 pt-3 pb-8 sm:px-8"
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto [mask-image:linear-gradient(180deg,transparent,#000_14px,#000_calc(100%-28px),transparent)] px-3 pt-3 pb-8 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-8"
+          role="log"
+          aria-label="הודעות השיחה"
+          tabIndex={0}
           aria-live="polite"
           aria-relevant="additions"
+          aria-busy={loadingOlder || undefined}
         >
           {messages.length === 0 ? (
             <div className="m-auto flex flex-col items-center gap-2.5 py-6 text-center motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in motion-safe:slide-in-from-bottom-2">

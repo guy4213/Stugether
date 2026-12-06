@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BellIcon, BellOffIcon } from "lucide-react";
@@ -13,6 +14,8 @@ import {
 } from "@/lib/notifications/queries";
 import type { NotificationCategory } from "@/lib/repositories/notifications";
 import { shortDateHe, timeHe } from "@/lib/ui/format";
+
+export const metadata: Metadata = { title: "התראות" };
 
 // Per the client's notes: "ROOMS instead of GROUPS, remove LESSONS" — the
 // mockup's שיעורים/קבוצות tabs become הזמנות/חדרים here.

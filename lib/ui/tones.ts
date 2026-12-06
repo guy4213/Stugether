@@ -7,7 +7,7 @@ export const TONE_SOFT: Record<Tone, string> = {
   teal: "bg-success-soft text-secondary",
   success: "bg-success-soft text-success-ink",
   warning: "bg-warning-soft text-warning-ink",
-  violet: "bg-violet-soft text-violet",
+  violet: "bg-violet-soft text-violet-ink",
   rose: "bg-rose-soft text-rose-ink",
   sky: "bg-sky-soft text-sky",
   neutral: "bg-muted text-muted-foreground",

@@ -79,7 +79,9 @@ export function FaqChat() {
             <Image src="/landing/faq-studmate.svg" alt="" width={44} height={44} />
             <div className="flex flex-col items-start gap-0.5 font-lp-button leading-normal">
               <span className="text-[18px] font-extrabold text-lp-ink">StudMate</span>
-              <span className="text-[13px] font-bold text-[#14b8a6]">● זמין עכשיו</span>
+              <span className="text-[13px] font-bold text-[#0f766e]">
+                <span aria-hidden>●</span> זמין עכשיו
+              </span>
             </div>
           </div>
 
@@ -91,7 +93,7 @@ export function FaqChat() {
             <div className="flex items-end gap-2">
               <span
                 aria-hidden
-                className="flex size-[34px] shrink-0 items-center justify-center rounded-full border-3 border-white bg-[#fce4ec] font-lp-ui text-[11px] font-black text-[#c2366b]"
+                className="flex size-[34px] shrink-0 items-center justify-center rounded-full border-3 border-white bg-[#fce4ec] font-lp-ui text-[11px] font-black text-[#a3195b]"
               >
                 מפ
               </span>

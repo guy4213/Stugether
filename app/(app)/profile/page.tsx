@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { createElement } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -15,6 +16,8 @@ import { FriendsCard } from "@/components/friends/friends-card";
 import { courseTheme } from "@/lib/ui/course-theme";
 import { getMyBlockedUsers } from "@/lib/blocks/queries";
 import { BlockedUsersCard } from "@/components/blocks/blocked-users-card";
+
+export const metadata: Metadata = { title: "הגדרות פרופיל" };
 
 // "הגדרות פרופיל" per Profile.dc.html.
 export default async function ProfilePage() {

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -29,6 +31,20 @@ import { BlockButton } from "@/components/blocks/block-button";
 
 // A student's profile as seen by another student: academic details, hobbies,
 // shared courses and why the two of them match.
+const loadStudent = cache(getStudentProfileData);
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const user = await getCurrentUser();
+  if (!user) return { title: "סטודנט" };
+  const { id } = await params;
+  const data = id === user.id ? null : await loadStudent(user.id, id);
+  return { title: data ? `${data.student.full_name} · סטודנטים` : "סטודנט" };
+}
+
 export default async function StudentProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
@@ -36,7 +52,7 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
   if (id === user.id) redirect("/profile");
 
   const [data, theirFriends, myStates, blockState] = await Promise.all([
-    getStudentProfileData(user.id, id),
+    loadStudent(user.id, id),
     getFriendsOf(id, user.id),
     getMyFriendStates(user.id),
     getBlockStateWith(id),

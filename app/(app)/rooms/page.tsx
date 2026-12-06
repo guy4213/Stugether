@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { RoomCard } from "@/components/rooms/room-card";
@@ -5,6 +6,8 @@ import { RoomsFilters } from "@/components/rooms/rooms-filters";
 import { CreateRoomForm } from "@/components/courses/create-room-form";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getRoomsPageData, type RoomsView } from "@/lib/rooms/directory-queries";
+
+export const metadata: Metadata = { title: "חדרי לימוד" };
 
 const VIEWS: RoomsView[] = ["all", "live", "joinable", "mine"];
 

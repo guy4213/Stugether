@@ -84,7 +84,7 @@
   --color-cp-text: #1d1d1e;
   --color-cp-ink: #1c1d1e;
   --color-cp-muted: #6b7280;
-  --color-cp-muted-2: #737885;
+  --color-cp-muted-2: #636b7a;
   --color-cp-slate: #4b5260;
   --color-cp-line: #e8ebf0;
   --color-cp-line-soft: #f1f3f7;
@@ -94,6 +94,7 @@
   --color-cp-gray: #f0f0f0;
   --color-cp-green: #0db862;
   --color-cp-green-tint: #dbffdf;
+  --color-cp-green-ink: #047a44;
   --color-cp-online: #22c55e;
   --color-cp-danger: #d93333;
   --color-cp-glyph: #c9d9fa;
@@ -103,7 +104,7 @@
   --color-cp-ring-track: #e8eefc;
   --color-cp-teal: #0f7f6f;
   --color-cp-teal-soft: #e7f8f5;
-  --color-cp-pink: #c2366b;
+  --color-cp-pink: #a3195b;
   --color-cp-pink-soft: #fdedf3;
   --color-cp-violet-line: #e6ddfd;
   --color-cp-step-ink: #1e40af;
@@ -132,9 +133,9 @@
   --color-lp-chip: #f2f4f8;
   --color-lp-tint: #edf1fd;
   --color-lp-field: #f8f9fc;
-  --color-lp-gray: #717784;
+  --color-lp-gray: #5f6573;
   --color-lp-muted: #6b7280;
-  --color-lp-hint: #9aa1ae;
+  --color-lp-hint: #636b7a;
   --color-lp-slate: #4b5260;
   --color-lp-pale: #eef3fb;
   --shadow-lp-button: 0 4px 10.2px rgba(0, 0, 0, 0.14);

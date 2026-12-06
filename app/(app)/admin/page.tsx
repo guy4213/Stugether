@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   ActivityIcon,
   AlertTriangleIcon,
@@ -8,6 +9,8 @@ import {
 } from "lucide-react";
 import { StatTile } from "@/components/admin/stat-tile";
 import { getAdminOverview } from "@/lib/admin/queries";
+
+export const metadata: Metadata = { title: "ניהול · סקירה" };
 
 const nf = new Intl.NumberFormat("he-IL");
 
