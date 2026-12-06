@@ -42,7 +42,8 @@ form.addEventListener('submit', (event) => {
 document.querySelectorAll('[data-youtube]').forEach((button) => {
   button.addEventListener('click', () => {
     const frame = document.createElement('iframe');
-    frame.src = `https://www.youtube-nocookie.com/embed/${button.dataset.youtube}?autoplay=1&rel=0&playsinline=1`;
+    // כתוביות מוצגות כברירת מחדל (בעברית, ברגע שיועלו ב-YouTube Studio)
+    frame.src = `https://www.youtube-nocookie.com/embed/${button.dataset.youtube}?autoplay=1&rel=0&playsinline=1&cc_load_policy=1&cc_lang_pref=he&hl=he`;
     frame.title = 'סרטון על StuGether';
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
