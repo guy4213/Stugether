@@ -18,7 +18,7 @@ ul, ol { list-style: none; }
 
 .btn {
   font: inherit; font-weight: 700; cursor: pointer; border: 1px solid transparent;
-  border-radius: 8px; padding: 12px 24px; transition: filter .2s, transform .2s;
+  display: inline-block; border-radius: 8px; padding: 12px 24px; transition: filter .2s, transform .2s;
 }
 .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
 .btn-primary { background: var(--blue); color: #fff; font-size: 1.05rem; }
@@ -133,14 +133,6 @@ details p { color: var(--text); padding-bottom: 18px; }
 .footer-logo span { font-size: .68rem; font-weight: 600; white-space: nowrap; }
 .footer nav { display: flex; gap: 22px; }
 
-/* Signup dialog */
-dialog { margin: auto; width: min(420px, 100% - 32px); border: 0; border-radius: 14px; padding: 32px 28px 28px; color: var(--ink); }
-dialog::backdrop { background: rgba(14,20,38,.7); }
-dialog form { display: grid; gap: 14px; }
-dialog p { color: var(--text); }
-dialog label { display: grid; gap: 4px; font-weight: 500; font-size: .9rem; }
-dialog input { font: inherit; padding: 10px 12px; border: 1px solid #c9d1de; border-radius: 8px; }
-.close { position: absolute; top: 10px; left: 14px; border: 0; background: none; font-size: 1.8rem; cursor: pointer; color: var(--text); }
 
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 

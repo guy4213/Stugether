@@ -16,28 +16,6 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-// חלון הרשמה. בגרסה הזו הפרטים לא נשלחים לשום מקום.
-const dialog = document.getElementById('signup');
-const form = document.getElementById('signup-form');
-const done = document.getElementById('signup-done');
-
-document.querySelectorAll('[data-signup]').forEach((button) => {
-  button.addEventListener('click', () => {
-    form.reset();
-    form.hidden = false;
-    done.hidden = true;
-    dialog.showModal();
-  });
-});
-
-dialog.querySelector('.close').addEventListener('click', () => dialog.close());
-
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  form.hidden = true;
-  done.hidden = false;
-});
-
 // נגן יוטיוב נטען רק כשלוחצים על התמונה
 document.querySelectorAll('[data-youtube]').forEach((button) => {
   button.addEventListener('click', () => {
@@ -53,7 +31,7 @@ document.querySelectorAll('[data-youtube]').forEach((button) => {
   });
 });
 
-// "להרשמה מוקדמת" בראש הדף מוביל לאזור "חודשיים במתנה", ומשם פותחים את הטופס
+// "להרשמה מוקדמת" בראש הדף מוביל לאזור "חודשיים במתנה", ומשם עוברים להרשמה באתר
 document.querySelectorAll('[data-goto]').forEach((button) => {
   button.addEventListener('click', () => {
     const target = document.getElementById(button.dataset.goto);
