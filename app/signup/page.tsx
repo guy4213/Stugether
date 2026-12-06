@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PRIVACY_PATH } from "@/lib/legal/privacy";
 import { FormError } from "@/components/ui/form-error";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AuthShell } from "@/components/auth/auth-shell";
@@ -95,7 +96,15 @@ export default function SignUpPage() {
             className="mt-0.5"
           />
           <span className="text-muted-foreground">
-            אני מאשר/ת את תנאי השימוש ואת מדיניות הפרטיות
+            אני מאשר/ת את תנאי השימוש ואת{" "}
+            <Link
+              href={PRIVACY_PATH}
+              target="_blank"
+              className="font-medium text-primary underline underline-offset-2"
+            >
+              מדיניות הפרטיות
+              <span className="sr-only"> (נפתח בלשונית חדשה)</span>
+            </Link>
           </span>
         </label>
         <FormError id="signup-error" message={error?.message ?? null} />
@@ -112,7 +121,15 @@ export default function SignUpPage() {
       <AuthDivider />
       <GoogleButton />
       <p className="mt-3 text-center text-xs text-muted-foreground">
-        בהמשך עם Google את/ה מאשר/ת את תנאי השימוש ואת מדיניות הפרטיות
+        בהמשך עם Google את/ה מאשר/ת את תנאי השימוש ואת{" "}
+        <Link
+          href={PRIVACY_PATH}
+          target="_blank"
+          className="font-medium text-primary underline underline-offset-2"
+        >
+          מדיניות הפרטיות
+          <span className="sr-only"> (נפתח בלשונית חדשה)</span>
+        </Link>
       </p>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">

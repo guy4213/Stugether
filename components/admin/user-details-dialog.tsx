@@ -64,8 +64,8 @@ export function UserDetailsDialog({
         <button
           type="button"
           className="flex min-w-0 grow basis-48 items-center gap-3 rounded-xl text-start outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
-          aria-label={`פרטי ${name}`}
         >
+          <span className="sr-only">פרטים: </span>
           {children}
         </button>
       </DialogTrigger>

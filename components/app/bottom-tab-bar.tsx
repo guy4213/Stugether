@@ -30,7 +30,6 @@ export function BottomTabBar() {
               <li key={link.href} className="flex-1">
                 <Link
                   href={link.href}
-                  aria-label={link.label}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
@@ -50,6 +49,7 @@ export function BottomTabBar() {
                     />
                   </span>
                   <span className={cn(active && "font-bold")}>{link.short}</span>
+                  {link.short !== link.label && <span className="sr-only">, {link.label}</span>}
                 </Link>
               </li>
             );

@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             dir="rtl"
             position="bottom-left"
             // Alt+T moves focus to the toasts (sonner's default hotkey).
-            containerAriaLabel="התראות (Alt+T)"
+            containerAriaLabel="התראות"
             toastOptions={{ closeButtonAriaLabel: "סגירת ההתראה" }}
             mobileOffset={{ bottom: "calc(76px + env(safe-area-inset-bottom))" }}
           />

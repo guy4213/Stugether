@@ -25,7 +25,14 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const IMPACT = ["minor", "moderate", "serious", "critical"];
 const FAIL_FROM = IMPACT.indexOf(process.env.A11Y_FAIL_ON ?? "serious");
 
-const APP_PAGES = ["/", "/login", "/signup", "/accessibility", "/this-page-does-not-exist"];
+const APP_PAGES = [
+  "/",
+  "/login",
+  "/signup",
+  "/accessibility",
+  "/privacy",
+  "/this-page-does-not-exist",
+];
 const STATIC_PAGES = ["/index.html", "/accessibility.html"];
 const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 900 },

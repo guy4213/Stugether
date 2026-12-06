@@ -67,7 +67,7 @@ export function UsageHeatmap({
                 role="columnheader"
                 className="text-center text-[11px] text-muted-foreground tabular-nums"
               >
-                {h % 3 === 0 ? h : ""}
+                {h % 3 === 0 ? h : <span className="sr-only">{h}</span>}
               </span>
             ))}
           </div>

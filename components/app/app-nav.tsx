@@ -78,7 +78,7 @@ function IconLink({
   return (
     <Link
       href={href}
-      aria-label={label}
+      title={label}
       aria-current={active ? "page" : undefined}
       className={cn(
         "relative flex size-10 shrink-0 items-center justify-center rounded-xl text-foreground transition-colors hover:bg-muted",
@@ -86,6 +86,9 @@ function IconLink({
       )}
     >
       <Icon className="size-6" strokeWidth={1.8} aria-hidden />
+      {/* Name as text, not aria-label: the visible count badge would not
+          match an aria-label (WCAG 2.5.3); the label already says it. */}
+      <span className="sr-only">{label}</span>
       {count > 0 && (
         <span
           aria-hidden
