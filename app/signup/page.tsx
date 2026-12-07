@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -12,9 +12,14 @@ import { FormError } from "@/components/ui/form-error";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthDivider, GoogleButton } from "@/components/auth/google-button";
-import { EarlyAccessThanks } from "@/components/auth/early-access-thanks";
 import { isEarlyAccess } from "@/lib/auth/early-access";
+import { currentEarlyAccessContext, trackEarlyAccess } from "@/lib/early-access/track-client";
 import { signUpAndCheckSession } from "@/lib/auth/signup-actions";
+
+// /signup?early=1 — from the early-access landing page.
+function isEarlyAccessPage(): boolean {
+  return isEarlyAccess(new URLSearchParams(window.location.search));
+}
 
 // Signup is just an account (SPEC §4.1, CR 27.10.2026): email + password, or
 // Google. Everything else is asked by the onboarding wizard right after.
@@ -27,9 +32,16 @@ export default function SignUpPage() {
   const [isPending, startTransition] = useTransition();
   const emailRef = useRef<HTMLInputElement>(null);
   const termsRef = useRef<HTMLButtonElement>(null);
-  // An early-access signup (/signup?early=1, from the landing page) shows the
-  // thank-you message first, then goes on like any other signup.
-  const [thanksFor, setThanksFor] = useState<{ hasSession: boolean } | null>(null);
+  // An early-access signup (/signup?early=1, from the landing page) goes on
+  // like any other: the account is flagged, and the thank-you message opens at
+  // the end of the onboarding wizard. Its steps are counted for the stats
+  // dashboard (lib/early-access).
+  const viewTracked = useRef(false);
+  useEffect(() => {
+    if (viewTracked.current || !isEarlyAccessPage()) return;
+    viewTracked.current = true;
+    trackEarlyAccess("signup_view");
+  }, []);
 
   function continueAfterSignup(hasSession: boolean) {
     if (hasSession) {
@@ -43,25 +55,27 @@ export default function SignUpPage() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!agreedToTerms) {
+      if (isEarlyAccessPage()) trackEarlyAccess("signup_error", "terms");
       setError({ message: "יש לאשר את תנאי השימוש ומדיניות הפרטיות", field: "terms" });
       termsRef.current?.focus();
       return;
     }
     setError(null);
 
+    const early = isEarlyAccessPage();
     startTransition(async () => {
-      const result = await signUpAndCheckSession(email, password);
+      const result = await signUpAndCheckSession(
+        email,
+        password,
+        undefined,
+        early ? currentEarlyAccessContext() : null,
+      );
       if (!result.ok) {
         setError({ message: result.error ?? "ההרשמה נכשלה. נסו שוב", field: "email" });
         emailRef.current?.focus();
         return;
       }
-      const hasSession = !!result.hasSession;
-      if (isEarlyAccess(new URLSearchParams(window.location.search))) {
-        setThanksFor({ hasSession });
-      } else {
-        continueAfterSignup(hasSession);
-      }
+      continueAfterSignup(!!result.hasSession);
     });
   }
 
@@ -152,15 +166,6 @@ export default function SignUpPage() {
           התחברות
         </Link>
       </p>
-
-      <EarlyAccessThanks
-        open={thanksFor !== null}
-        onDone={() => {
-          if (!thanksFor) return;
-          setThanksFor(null);
-          continueAfterSignup(thanksFor.hasSession);
-        }}
-      />
     </AuthShell>
   );
 }

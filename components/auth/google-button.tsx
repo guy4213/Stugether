@@ -5,20 +5,25 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { signInWithGoogle } from "@/lib/auth/actions";
 import { safeNextPath } from "@/lib/auth/next-path";
-import { EARLY_ACCESS_ONBOARDING, isEarlyAccess } from "@/lib/auth/early-access";
+import { earlyAccessOnboardingPath, isEarlyAccess } from "@/lib/auth/early-access";
+import { currentEarlyAccessContext, trackEarlyAccess } from "@/lib/early-access/track-client";
 
 // "המשך עם Google" — signs in or signs up (Supabase creates the account on
 // first use). signInWithGoogle redirects to Google; it returns only on error.
 // Carries the page's ?next= (login from an invitation link) through Google.
-// An early-access signup (?early=1) goes on to /onboarding with the flag, so
-// the thank-you message shows there.
+// An early-access signup (?early=1) goes on to /onboarding with the flag (and
+// the visit's src/vid), so the thank-you message shows there and the OAuth
+// callback records the signup.
 export function GoogleButton() {
   const [isPending, startTransition] = useTransition();
 
   function handleClick() {
     const params = new URLSearchParams(window.location.search);
+    const early = isEarlyAccess(params);
+    if (early) trackEarlyAccess("google_click");
     const next =
-      safeNextPath(params.get("next")) ?? (isEarlyAccess(params) ? EARLY_ACCESS_ONBOARDING : null);
+      safeNextPath(params.get("next")) ??
+      (early ? earlyAccessOnboardingPath(currentEarlyAccessContext()) : null);
     startTransition(async () => {
       const result = await signInWithGoogle(next);
       if (result && !result.ok) toast.error(result.error);

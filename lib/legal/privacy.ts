@@ -9,6 +9,6 @@ export const PRIVACY_CONTACT = {
 } as const;
 
 /** Date the policy text last changed (ISO). */
-export const PRIVACY_LAST_UPDATED = "2026-12-06";
+export const PRIVACY_LAST_UPDATED = "2026-12-07";
 
 export const PRIVACY_PATH = "/privacy";

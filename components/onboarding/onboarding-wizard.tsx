@@ -22,6 +22,7 @@ import {
 } from "@/components/onboarding/steps/preference-steps";
 import { PhotoStep } from "@/components/onboarding/steps/photo-step";
 import { DoneStep } from "@/components/onboarding/steps/done-step";
+import { EarlyAccessThanks } from "@/components/auth/early-access-thanks";
 import { getCatalogForInstitution, getDepartmentCourses } from "@/lib/catalog/queries";
 import type { DepartmentCourse } from "@/lib/catalog/queries";
 import { completeOnboarding } from "@/lib/onboarding/actions";
@@ -110,12 +111,17 @@ export function OnboardingWizard({
   userId,
   demo,
   data,
+  earlyAccess = false,
 }: {
   userId: string;
   demo: boolean;
   data: OnboardingData;
+  // Signed up from the early-access landing page: the thank-you message
+  // opens once the signup is complete (the "done" screen).
+  earlyAccess?: boolean;
 }) {
   const router = useRouter();
+  const [thanksOpen, setThanksOpen] = useState(false);
   // Client-only component (see onboarding-client.tsx): sessionStorage is safe here.
   const [draft] = useState(() =>
     readDraft(
@@ -279,6 +285,7 @@ export function OnboardingWizard({
       if (demo) {
         setEnrolled(answers.courseIds.length);
         go("done");
+        if (earlyAccess) setThanksOpen(true);
         return;
       }
       // facultyId is UI-only (department implies it); the schema drops it.
@@ -290,6 +297,7 @@ export function OnboardingWizard({
       }
       setEnrolled(result.enrolled);
       go("done");
+      if (earlyAccess) setThanksOpen(true);
     });
   }
 
@@ -489,6 +497,7 @@ export function OnboardingWizard({
           </div>
         </div>
       </main>
+      <EarlyAccessThanks open={thanksOpen} onDone={() => setThanksOpen(false)} />
     </div>
   );
 }
