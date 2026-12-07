@@ -4,6 +4,7 @@ import { safeNextPath } from "@/lib/auth/next-path";
 import { earlyAccessFromNextPath } from "@/lib/auth/early-access";
 import { logEarlyAccessEvent } from "@/lib/early-access/server";
 import { recordEarlyAccessSignup } from "@/lib/repositories/early-access";
+import { discardNewAccountWhileClosed } from "@/lib/auth/signup-gate";
 
 // GET /auth/callback — exchanges the PKCE `code` from Supabase Auth (signup
 // confirmation emails, Google sign-in) for a session, then redirects to
@@ -38,6 +39,16 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
+      // Signups closed (lib/auth/signup-gate.ts): a Google sign-in that just
+      // created an account leaves nothing behind and lands on the notice.
+      const discarded = await discardNewAccountWhileClosed(supabase).catch((err: unknown) => {
+        console.error("[signup-gate] checking the new account failed", err);
+        return false;
+      });
+      if (discarded) {
+        log("google_error", "closed");
+        return NextResponse.redirect(`${origin}/signup${early ? "?early=1" : ""}`);
+      }
       if (early) {
         const result = await recordEarlyAccessSignup(supabase, {
           method: "google",

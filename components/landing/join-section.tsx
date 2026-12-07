@@ -25,8 +25,9 @@ const STEPS = [
 ] as const;
 
 // "הצטרפו לחוויית למידה משותפת" (Figma "קודם · הצטרפו לחוויית למידה משותפת"):
-// the three-step strip beside the signup card, and the design credit.
-export function JoinSection({ isAuthed }: { isAuthed: boolean }) {
+// the three-step strip beside the signup card, and the design credit. While
+// signups are closed (lib/auth/signup-gate.ts) the card says they open soon.
+export function JoinSection({ isAuthed, signupOpen }: { isAuthed: boolean; signupOpen: boolean }) {
   return (
     <section
       id="join"
@@ -52,7 +53,7 @@ export function JoinSection({ isAuthed }: { isAuthed: boolean }) {
           <StepStrip />
         </div>
 
-        <SignupCard isAuthed={isAuthed} />
+        <SignupCard isAuthed={isAuthed} signupOpen={signupOpen} />
       </div>
 
       <p className="relative mt-16 text-center text-[16px] text-black lg:absolute lg:start-[51px] lg:bottom-[44px] lg:mt-0 lg:text-[18px]">
@@ -129,7 +130,7 @@ function StepStrip() {
   );
 }
 
-function SignupCard({ isAuthed }: { isAuthed: boolean }) {
+function SignupCard({ isAuthed, signupOpen }: { isAuthed: boolean; signupOpen: boolean }) {
   return (
     <div className="relative w-full max-w-[540px] shrink-0">
       <div className="relative h-[135px] rounded-t-[33px] bg-primary-soft">
@@ -142,7 +143,7 @@ function SignupCard({ isAuthed }: { isAuthed: boolean }) {
           className="absolute start-[37px] top-[39px]"
         />
         <h3 className="absolute start-[37px] top-[59px] text-[24px] leading-normal font-bold text-primary sm:text-[28px]">
-          {isAuthed ? "כבר יש לך חשבון" : "יוצרים חשבון חינם"}
+          {isAuthed ? "כבר יש לך חשבון" : signupOpen ? "יוצרים חשבון חינם" : "ההרשמה תיפתח בקרוב"}
         </h3>
         <span aria-hidden className="max-sm:hidden">
           <Image
@@ -190,8 +191,20 @@ function SignupCard({ isAuthed }: { isAuthed: boolean }) {
               המשך ללמוד
             </Link>
           </div>
-        ) : (
+        ) : signupOpen ? (
           <LandingSignupForm />
+        ) : (
+          <div className="flex flex-col items-center gap-4 px-10 py-16 text-center">
+            <p className="text-[17px] text-lp-slate">
+              אנחנו מסיימים את ההכנות האחרונות. נשמח לראות אותך כאן שוב בימים הקרובים!
+            </p>
+            <p className="mt-2 text-[15px] text-lp-ink">
+              כבר יש לך חשבון?{" "}
+              <Link href="/login" className={cn("rounded font-bold hover:text-primary", FOCUS)}>
+                התחברות
+              </Link>
+            </p>
+          </div>
         )}
       </div>
     </div>

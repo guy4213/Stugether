@@ -11,6 +11,7 @@ import { RoomSection } from "@/components/landing/room-section";
 import { FaqChat } from "@/components/landing/faq-chat";
 import { JoinSection } from "@/components/landing/join-section";
 import { getCurrentUser } from "@/lib/auth/session";
+import { isSignupOpen } from "@/lib/auth/signup-gate";
 import { SiteFooter } from "@/components/app/site-footer";
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default async function HomePage() {
         <HowItWorks isAuthed={isAuthed} />
         <RoomSection />
         <FaqChat />
-        <JoinSection isAuthed={isAuthed} />
+        <JoinSection isAuthed={isAuthed} signupOpen={isSignupOpen()} />
       </main>
 
       <SiteFooter className="pb-28 lg:pb-4" />

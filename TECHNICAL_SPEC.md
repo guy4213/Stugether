@@ -708,6 +708,7 @@ SENTRY_AUTH_TOKEN
 SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID   # ל-Supabase CLI מקומי (supabase/.env), לא ל-Next
 SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET
 EARLY_ACCESS_STATS_PASSWORD     # server בלבד; הסיסמה של דשבורד ההרשמה המוקדמת (ריק = כבוי)
+SIGNUP_OPEN                     # 1 = ההרשמה פתוחה; אחרת סגורה (lib/auth/signup-gate.ts). שינוי דורש deploy
 ```
 
 **Google:** הספק מוגדר ב-`[auth.external.google]` ב-`supabase/config.toml` (כבוי כברירת מחדל מקומית — ה-CLI לא עולה בלי client_id). ב-production: Supabase Dashboard → Authentication → Providers → Google, ו-`<site>/auth/callback` ב-Redirect URLs. ב-Google Cloud Console ה-redirect הוא `https://<project>.supabase.co/auth/v1/callback`. ההתחברות עצמה: `signInWithGoogle` ב-`lib/auth/actions.ts` → Google → `/auth/callback` (PKCE) → `/dashboard`, וה-layout של `(app)` שולח סטודנט בלי `onboarded_at` ל-`/onboarding`.

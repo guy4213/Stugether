@@ -50,12 +50,14 @@ const LABELS = {
     over_request_rate_limit: 'יותר מדי ניסיונות',
     signup_disabled: 'ההרשמה כבויה בשרת',
     email_provider_disabled: 'ההרשמה במייל כבויה בשרת',
+    closed: 'ההרשמה סגורה כרגע',
     unknown: 'שגיאה לא ידועה',
   },
   googleError: {
     access_denied: 'ביטלו את הכניסה עם Google',
     no_code: 'הכניסה עם Google לא הושלמה',
     exchange_failed: 'הכניסה עם Google נכשלה',
+    closed: 'ההרשמה סגורה כרגע (החשבון נמחק)',
   },
 };
 

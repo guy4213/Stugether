@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/auth/next-path";
 import { cleanEarlyAccessContext, type EarlyAccessContext } from "@/lib/auth/early-access";
 import { logEarlyAccessEvent } from "@/lib/early-access/server";
+import { SIGNUP_CLOSED_ERROR, isSignupOpen } from "@/lib/auth/signup-gate";
 
 export type AuthResult = { ok: true } | { ok: false; error: string };
 
@@ -105,6 +106,12 @@ export async function signUp(
       ),
     );
   };
+  // Signups closed (lib/auth/signup-gate.ts): the forms aren't shown, and a
+  // direct call creates nothing either.
+  if (!isSignupOpen()) {
+    logOutcome("signup_error", "closed");
+    return { ok: false, error: SIGNUP_CLOSED_ERROR };
+  }
   const data = {
     ...(name ? { full_name: name } : {}),
     ...(early
