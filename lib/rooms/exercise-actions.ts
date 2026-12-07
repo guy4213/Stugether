@@ -4,7 +4,6 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { addRoomExercise, getRoomExercise, type RoomExercise } from "@/lib/repositories/exercises";
 import { getCurrentUser } from "@/lib/auth/session";
-import { DEMO_READ_ONLY_ERROR } from "@/lib/demo/constants";
 
 export type ExerciseActionResult =
   { ok: true; exercise: RoomExercise } | { ok: false; error: string };
@@ -35,7 +34,6 @@ export async function addExerciseAction(input: {
   file: { path: string; name: string; type: string } | null;
 }): Promise<ExerciseActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return { ok: false, error: DEMO_READ_ONLY_ERROR };
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
 
   const parsed = schema.safeParse(input);

@@ -9,8 +9,6 @@ import { listUpcomingTestsForCourses } from "@/lib/repositories/tests";
 import { listPublicProfiles } from "@/lib/repositories/profiles";
 import { summarizeTopics } from "@/lib/courses/topic-state";
 import { timed } from "@/lib/perf/timing";
-import { getDemoScenario } from "@/lib/demo/state";
-import { demoCatalog } from "@/lib/demo/fixtures";
 import { semesterLabel, yearLabel } from "@/lib/ui/labels";
 import type { Course, Department } from "@/lib/repositories/catalog";
 import type { EnrollmentWithCourse } from "@/lib/repositories/enrollments";
@@ -107,7 +105,7 @@ export function parseCoursePage(value: string | undefined): number {
   return Number.isFinite(page) && page > 0 ? page : 1;
 }
 
-/** Everything the page is shaped from — loaded from Supabase or the demo. */
+/** Everything the page is shaped from, loaded from Supabase. */
 export interface CoursesInputs {
   institutionId: string | null;
   courses: Course[];
@@ -124,8 +122,6 @@ export interface CoursesInputs {
 }
 
 export async function getCoursesPageData(userId: string, filters: CourseFilters) {
-  const demo = await getDemoScenario();
-  if (demo) return shapeCoursesPage(demoCatalog(demo), filters);
   return timed(
     "page.courses",
     loadInputs(userId).then((inputs) => shapeCoursesPage(inputs, filters)),
@@ -198,7 +194,7 @@ async function loadInputs(userId: string): Promise<CoursesInputs> {
 
 export type CourseCardData = ReturnType<typeof shapeCoursesPage>["myCourses"][number];
 
-// Filtering, sorting, cards and counters — shared with demo mode.
+// Filtering, sorting, cards and counters.
 export function shapeCoursesPage(inputs: CoursesInputs, filters: CourseFilters) {
   const now = Date.now();
   const view = filters.view ?? "all";

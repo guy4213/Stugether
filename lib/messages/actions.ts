@@ -14,7 +14,6 @@ import {
   type DirectMessageCursor,
 } from "@/lib/repositories/conversations";
 import { getCurrentUser } from "@/lib/auth/session";
-import { DEMO_READ_ONLY } from "@/lib/demo/constants";
 
 export type ActionResult = { ok: boolean; error?: string };
 
@@ -31,7 +30,6 @@ function errorCode(err: unknown): string {
 // chat with them and go there. redirect() throws, so success never returns.
 export async function startConversationAction(otherUserId: string): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   if (!uuid.safeParse(otherUserId).success || otherUserId === user.id) {
     return { ok: false, error: "לא ניתן לפתוח שיחה" };
@@ -58,7 +56,6 @@ export async function sendDirectMessageAction(
   text: string,
 ): Promise<ActionResult & { message?: DirectMessage }> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const parsed = content.safeParse(text);
   if (!uuid.safeParse(conversationId).success || !parsed.success) {
@@ -85,7 +82,6 @@ export async function sendDirectMessageAction(
 
 export async function deleteDirectMessageAction(messageId: string): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   try {
     await softDeleteDirectMessage(await createClient(), messageId);
@@ -99,7 +95,7 @@ export async function deleteDirectMessageAction(messageId: string): Promise<Acti
 // Also marks the conversation's in-site notification read.
 export async function markConversationReadAction(conversationId: string): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (!user || user.demo) return { ok: false };
+  if (!user) return { ok: false };
   try {
     await markConversationRead(await createClient(), conversationId);
   } catch {
@@ -114,7 +110,7 @@ export async function loadOlderDirectMessages(
   before: DirectMessageCursor,
 ): Promise<DirectMessage[]> {
   const user = await getCurrentUser();
-  if (!user || user.demo) return [];
+  if (!user) return [];
   const rows = await listDirectMessages(await createClient(), conversationId, {
     before,
     limit: DIRECT_MESSAGES_PAGE,

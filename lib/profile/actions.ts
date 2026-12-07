@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { updateOwnProfile } from "@/lib/repositories/profiles";
 import { getCurrentUser } from "@/lib/auth/session";
-import { DEMO_READ_ONLY } from "@/lib/demo/constants";
 import { ISRAELI_CITIES } from "@/lib/constants/cities";
 import { PRESET_AVATAR_COUNT, presetAvatarPath } from "@/lib/avatars/presets";
 import {
@@ -60,7 +59,6 @@ export async function updateProfile(
   formData: FormData,
 ): Promise<ProfileFormState> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
 
   const parsed = ProfileSchema.safeParse(Object.fromEntries(formData));
@@ -97,7 +95,6 @@ export async function updateProfile(
 
 export async function updateAvatarPath(avatarPath: string): Promise<ProfileFormState> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
 
   const supabase = await createClient();

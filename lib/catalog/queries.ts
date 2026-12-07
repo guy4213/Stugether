@@ -2,8 +2,6 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { listFaculties, listDepartments, listActiveCourses } from "@/lib/repositories/catalog";
-import { getDemoScenario } from "@/lib/demo/state";
-import { demoDepartmentCourses, demoInstitutionCatalog } from "@/lib/demo/fixtures";
 
 // Called directly from the (client) profile form when the Institution select
 // changes, per React 19's support for calling exported "use server" functions
@@ -11,7 +9,6 @@ import { demoDepartmentCourses, demoInstitutionCatalog } from "@/lib/demo/fixtur
 // already holds the full departments array (with faculty_id) from here and
 // filters it in-memory.
 export async function getCatalogForInstitution(institutionId: string) {
-  if (await getDemoScenario()) return demoInstitutionCatalog(institutionId);
   const supabase = await createClient();
   const [faculties, departments] = await Promise.all([
     listFaculties(supabase, institutionId),
@@ -34,7 +31,6 @@ export async function getDepartmentCourses(
   institutionId: string,
   departmentId: string,
 ): Promise<DepartmentCourse[]> {
-  if (await getDemoScenario()) return demoDepartmentCourses(departmentId);
   const supabase = await createClient();
   const courses = await listActiveCourses(supabase, { institutionId, departmentId });
   return courses.map((c) => ({

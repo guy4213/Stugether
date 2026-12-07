@@ -28,9 +28,7 @@ import {
 import { isOnline } from "@/lib/ui/people";
 import { yearLabel } from "@/lib/ui/labels";
 import { timed } from "@/lib/perf/timing";
-import { getDemoScenario } from "@/lib/demo/state";
 import { getHiddenUserIds } from "@/lib/blocks/queries";
-import { demoStudentInputs } from "@/lib/demo/fixtures";
 
 export const STUDENTS_PAGE_SIZE = 32;
 
@@ -47,7 +45,7 @@ export interface StudentFilters {
   page?: number;
 }
 
-// Everything the directory and a profile need, from the DB or from the demo.
+// Everything the directory and a profile need, from the DB.
 export interface StudentInputs {
   me: PublicProfile | null;
   others: PublicProfile[];
@@ -107,19 +105,16 @@ function matchFor(inputs: StudentInputs, other: PublicProfile): MatchResult | nu
 // ---------------------------------------------------------------------------
 
 export async function getStudentsPageData(userId: string, filters: StudentFilters) {
-  const demo = await getDemoScenario();
-  const inputs = demo
-    ? demoStudentInputs(demo)
-    : await timed(
-        "page.students",
-        loadInputs(userId, async (supabase) => {
-          const [people, hidden] = await Promise.all([
-            listDirectoryProfiles(supabase, userId),
-            getHiddenUserIds(),
-          ]);
-          return people.filter((p) => !hidden.has(p.id));
-        }),
-      );
+  const inputs = await timed(
+    "page.students",
+    loadInputs(userId, async (supabase) => {
+      const [people, hidden] = await Promise.all([
+        listDirectoryProfiles(supabase, userId),
+        getHiddenUserIds(),
+      ]);
+      return people.filter((p) => !hidden.has(p.id));
+    }),
+  );
   return shapeDirectory(inputs, filters);
 }
 
@@ -228,13 +223,10 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export async function getStudentProfileData(userId: string, studentId: string) {
   // A malformed id is "not found", not a database error (22P02).
   if (!UUID_RE.test(studentId)) return null;
-  const demo = await getDemoScenario();
-  const inputs = demo
-    ? demoStudentInputs(demo)
-    : await loadInputs(userId, async (supabase) => {
-        const p = await getPublicProfile(supabase, studentId);
-        return p ? [p] : [];
-      });
+  const inputs = await loadInputs(userId, async (supabase) => {
+    const p = await getPublicProfile(supabase, studentId);
+    return p ? [p] : [];
+  });
   const student = inputs.others.find((p) => p.id === studentId) ?? null;
   if (!student) return null;
 

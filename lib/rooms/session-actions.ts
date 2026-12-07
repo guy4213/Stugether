@@ -11,7 +11,6 @@ import {
   voteRoomSession,
 } from "@/lib/repositories/sessions";
 import { getCurrentUser } from "@/lib/auth/session";
-import { DEMO_READ_ONLY } from "@/lib/demo/constants";
 
 // Planning a future session with the room's group (Change Request
 // 13.10.2026). The RPCs enforce membership, roles and states.
@@ -33,7 +32,6 @@ async function run(
   fn: (supabase: Awaited<ReturnType<typeof createClient>>) => Promise<unknown>,
 ) {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   try {
     await fn(await createClient());

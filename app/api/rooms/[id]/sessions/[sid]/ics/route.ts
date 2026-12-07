@@ -4,8 +4,8 @@ import { getRoomPageData } from "@/lib/rooms/queries";
 
 // "הוספה ליומן" for a scheduled study session: an .ics event with a reminder
 // 30 minutes before (the calendar app does the reminding — no cron).
-// Room data goes through getRoomPageData, so RLS (members only) and demo
-// mode apply as on the room page.
+// Room data goes through getRoomPageData, so RLS (members only) applies as
+// on the room page.
 
 const stamp = (d: Date) =>
   d

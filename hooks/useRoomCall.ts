@@ -1,7 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { RoomBroadcastEvent } from "@/hooks/useRoomChannel";
+
+// WebRTC support is only known in the browser. Read it as an external store
+// with a server snapshot of false, so hydration matches the server HTML and
+// the call controls appear right after (no hydration mismatch).
+const noSubscribe = () => () => {};
+const webrtcSupported = () => typeof RTCPeerConnection !== "undefined";
+const notOnServer = () => false;
 
 // Voice / video / screen sharing for a room (Change Request 30.10.2026).
 // A WebRTC mesh: with 2-4 members every pair holds one RTCPeerConnection,
@@ -55,7 +62,7 @@ export function useRoomCall({
   broadcast,
 }: {
   userId: string;
-  /** Member of an active room, not demo mode. */
+  /** Member of an active room. */
   enabled: boolean;
   /** The room channel is subscribed. */
   ready: boolean;
@@ -362,8 +369,10 @@ export function useRoomCall({
     }
   }, [applyLocal]);
 
+  const supported = useSyncExternalStore(noSubscribe, webrtcSupported, notOnServer);
+
   return {
-    supported: typeof window !== "undefined" && typeof RTCPeerConnection !== "undefined",
+    supported,
     local,
     localStream,
     peers,

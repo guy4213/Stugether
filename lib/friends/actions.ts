@@ -11,7 +11,6 @@ import {
   type FriendStatus,
 } from "@/lib/repositories/friends";
 import { getCurrentUser } from "@/lib/auth/session";
-import { DEMO_READ_ONLY } from "@/lib/demo/constants";
 
 export type FriendActionResult = { ok: boolean; error?: string; status?: FriendStatus };
 
@@ -39,7 +38,6 @@ function revalidateFriends(otherId: string) {
 // "הוספת חבר": sends a request (or accepts theirs, if they asked first).
 export async function sendFriendRequestAction(otherId: string): Promise<FriendActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   if (!uuid.safeParse(otherId).success || otherId === user.id) {
     return { ok: false, error: "לא ניתן להוסיף את עצמך" };
@@ -60,7 +58,6 @@ export async function respondFriendRequestAction(
   accept: boolean,
 ): Promise<FriendActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   if (!uuid.safeParse(friendshipId).success) return { ok: false, error: "הבקשה לא נמצאה" };
   const supabase = await createClient();
@@ -76,7 +73,6 @@ export async function respondFriendRequestAction(
 // "הסרה מהחברים" / "ביטול הבקשה".
 export async function removeFriendAction(otherId: string): Promise<FriendActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   if (!uuid.safeParse(otherId).success) return { ok: false, error: "משהו השתבש" };
   const supabase = await createClient();

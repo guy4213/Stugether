@@ -32,7 +32,7 @@ export interface AppNotification {
   request_id: string | null;
   /** direct_message: the private chat it points to. */
   conversation_id: string | null;
-  /** friend_request / friend_accepted (optional: demo rows don't set it). */
+  /** friend_request / friend_accepted (optional). */
   friendship_id?: string | null;
   title: string;
   body: string | null;

@@ -2,8 +2,6 @@ import "server-only";
 import { getCachedOwnProfile } from "@/lib/app/cached";
 import { createClient } from "@/lib/supabase/server";
 import { listInstitutions } from "@/lib/repositories/catalog";
-import { getDemoScenario } from "@/lib/demo/state";
-import { demoOnboarding } from "@/lib/demo/fixtures";
 
 export interface OnboardingData {
   /** Finished the wizard (or not a student) — nothing to do here. */
@@ -16,12 +14,10 @@ export interface OnboardingData {
 
 // Server-only data for the onboarding wizard (app/onboarding/page.tsx) — kept
 // out of the page per the ESLint Supabase boundary.
-// Demo mode: a preview of the wizard on the fixture catalog (nothing is saved).
 export async function getOnboardingData(
   userId: string,
   email: string | null,
 ): Promise<OnboardingData | null> {
-  if (await getDemoScenario()) return demoOnboarding();
   const supabase = await createClient();
   const [profile, institutions] = await Promise.all([
     getCachedOwnProfile(userId),

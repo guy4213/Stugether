@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 // stay in a room would otherwise go stale. No revalidation: nothing to re-render.
 export async function heartbeatAction(): Promise<void> {
   const user = await getCurrentUser();
-  if (!user || user.demo) return;
+  if (!user) return;
   const supabase = await createClient();
   await touchLastSeen(supabase, user.id).catch(() => {});
 }

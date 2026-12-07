@@ -57,8 +57,6 @@ function saveLayout(layout: RoomLayout) {
 export function RoomScreen({ data, currentUserId }: { data: RoomPageData; currentUserId: string }) {
   const { room, course, isMember, aiAvailable } = data;
   const isActive = room.status === "active";
-  // Demo mode (lib/demo): no realtime, no writes — sending is simulated.
-  const demo = data.demoPresence !== null;
   const canPost = isMember && isActive;
   const router = useRouter();
 
@@ -86,44 +84,37 @@ export function RoomScreen({ data, currentUserId }: { data: RoomPageData; curren
   const callSignal = useRef<(p: Record<string, unknown>) => void>(() => {});
   const whiteboardSignal = useRef<(p: Record<string, unknown>) => void>(() => {});
 
-  const channel = useRoomChannel(
-    room.id,
-    isMember ? currentUserId : null,
-    {
-      onMessageInsert: (row) =>
-        setMessages((prev) => upsertMessage(prev, row as unknown as Message)),
-      onMessageUpdate: (row) =>
-        setMessages((prev) => upsertMessage(prev, row as unknown as Message)),
-      onMessageDeleted: (id) =>
-        setMessages((prev) =>
-          prev.flatMap((m) => {
-            if (m.id !== id) return [m];
-            // My own deleted message stays as a "deleted" stub; others' vanish
-            // (RLS hides deleted rows from everyone but the sender).
-            return m.sender_id === currentUserId
-              ? [{ ...m, deleted_at: m.deleted_at ?? new Date().toISOString() }]
-              : [];
-          }),
-        ),
-      onExerciseInsert: (row) => addExercise(row as unknown as RoomExercise, false),
-      onCallSignal: (p) => callSignal.current(p),
-      onWhiteboard: (p) => whiteboardSignal.current(p),
-      // The owner left and the room was deleted: nothing left to show here.
-      onRoomDeleted: () => {
-        toast.error("החדר נמחק כי יוצר/ת החדר עזב/ה");
-        router.replace("/dashboard");
-        router.refresh();
-      },
+  const channel = useRoomChannel(room.id, isMember ? currentUserId : null, {
+    onMessageInsert: (row) => setMessages((prev) => upsertMessage(prev, row as unknown as Message)),
+    onMessageUpdate: (row) => setMessages((prev) => upsertMessage(prev, row as unknown as Message)),
+    onMessageDeleted: (id) =>
+      setMessages((prev) =>
+        prev.flatMap((m) => {
+          if (m.id !== id) return [m];
+          // My own deleted message stays as a "deleted" stub; others' vanish
+          // (RLS hides deleted rows from everyone but the sender).
+          return m.sender_id === currentUserId
+            ? [{ ...m, deleted_at: m.deleted_at ?? new Date().toISOString() }]
+            : [];
+        }),
+      ),
+    onExerciseInsert: (row) => addExercise(row as unknown as RoomExercise, false),
+    onCallSignal: (p) => callSignal.current(p),
+    onWhiteboard: (p) => whiteboardSignal.current(p),
+    // The owner left and the room was deleted: nothing left to show here.
+    onRoomDeleted: () => {
+      toast.error("החדר נמחק כי יוצר/ת החדר עזב/ה");
+      router.replace("/dashboard");
+      router.refresh();
     },
-    { enabled: !demo },
-  );
-  const onlineUserIds = data.demoPresence ?? channel.onlineUserIds;
+  });
+  const onlineUserIds = channel.onlineUserIds;
   const online = useMemo(() => new Set(onlineUserIds), [onlineUserIds]);
   const ready = channel.status === "subscribed";
 
   const call = useRoomCall({
     userId: currentUserId,
-    enabled: canPost && !demo,
+    enabled: canPost,
     ready,
     onlineUserIds,
     iceServers: data.iceServers,
@@ -131,7 +122,7 @@ export function RoomScreen({ data, currentUserId }: { data: RoomPageData; curren
   });
   const whiteboard = useWhiteboard({
     userId: currentUserId,
-    enabled: canPost && !demo,
+    enabled: canPost,
     ready,
     broadcast: channel.broadcast,
   });
@@ -371,7 +362,6 @@ export function RoomScreen({ data, currentUserId }: { data: RoomPageData; curren
           canPost={canPost}
           aiAvailable={aiAvailable && isActive}
           readOnlyReason={readOnlyReason}
-          demo={demo}
           mode={chatMode}
           onModeChange={setChatMode}
           exerciseTitle={exercise?.title ?? null}
@@ -412,7 +402,7 @@ export function RoomScreen({ data, currentUserId }: { data: RoomPageData; curren
           online={online}
           onlineUserIds={onlineUserIds}
           call={call}
-          canPost={canPost && !demo}
+          canPost={canPost}
           layout={focus ? "focus" : "normal"}
           sharer={sharer}
           className={cn(

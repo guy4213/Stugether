@@ -36,7 +36,7 @@ export type ChannelStatus = "connecting" | "subscribed" | "error" | "closed";
 
 // `presenceKey` is the current user's id: tracked on the room's private
 // channel so every member sees who is connected right now (SPEC §4.6).
-// `enabled: false` (demo mode) opens no channel at all.
+// `enabled: false` opens no channel at all.
 export function useRoomChannel(
   roomId: string,
   presenceKey: string | null,

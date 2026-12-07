@@ -5,7 +5,6 @@ import {
   type CourseActivityKind,
   type CourseActivityRow,
 } from "@/lib/repositories/activity";
-import { getDemoScenario } from "@/lib/demo/state";
 
 const MAX_MEMBERS = 4;
 
@@ -71,7 +70,6 @@ export async function getCourseActivity(
   meId: string,
   options: { limit?: number; before?: string | null } = {},
 ): Promise<CourseActivityItem[]> {
-  if (await getDemoScenario()) return [];
   const supabase = await createClient();
   const rows = await listCourseActivity(supabase, options);
   return rows.map((r, i) => toItem(r, meId, i));

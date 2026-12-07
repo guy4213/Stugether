@@ -8,7 +8,6 @@ import {
 } from "@/lib/repositories/friends";
 import { listPublicProfiles } from "@/lib/repositories/profiles";
 import { isOnline } from "@/lib/ui/people";
-import { getDemoScenario } from "@/lib/demo/state";
 
 export interface FriendPerson {
   id: string;
@@ -23,7 +22,6 @@ export type MyFriendState = { status: FriendStatus; friendshipId: string | null 
 // My view of every student I have a friendship row with (for the buttons on
 // student cards): id -> status, plus the row id to answer a request in place.
 export async function getMyFriendStates(meId: string): Promise<Record<string, MyFriendState>> {
-  if (await getDemoScenario()) return {};
   const supabase = await createClient();
   const rows = await listFriendshipsOf(supabase, meId);
   return Object.fromEntries(
@@ -40,7 +38,6 @@ export async function getFriendsOf(
   userId: string,
   meId: string,
 ): Promise<{ friends: FriendPerson[]; incoming: (FriendPerson & { friendshipId: string })[] }> {
-  if (await getDemoScenario()) return { friends: [], incoming: [] };
   const supabase = await createClient();
   const rows = await listFriendshipsOf(supabase, userId);
   const accepted = rows.filter((f) => f.status === "accepted");

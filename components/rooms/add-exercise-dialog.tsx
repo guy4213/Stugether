@@ -80,10 +80,8 @@ export function AddExerciseDialog({
       onAdded(result.exercise);
       reset();
       setOpen(false);
-    } catch (err) {
-      toast.error(
-        (err as Error)?.message === "DEMO_MODE" ? "במצב הדגמה אי אפשר להעלות" : "ההעלאה נכשלה",
-      );
+    } catch {
+      toast.error("ההעלאה נכשלה");
     } finally {
       setPending(false);
     }

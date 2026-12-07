@@ -9,7 +9,6 @@ import {
 } from "@/lib/repositories/conversations";
 import { listPublicProfiles, type PublicProfile } from "@/lib/repositories/profiles";
 import { isOnline } from "@/lib/ui/people";
-import { getDemoScenario } from "@/lib/demo/state";
 import { getStudentProfileData } from "@/lib/students/queries";
 
 export interface InboxItem {
@@ -39,10 +38,8 @@ function person(id: string, profile: PublicProfile | undefined) {
   };
 }
 
-// "הודעות": my conversations, newest first. Demo mode has none (it can't
-// write, so it can't start one).
+// "הודעות": my conversations, newest first.
 export async function getInbox(userId: string): Promise<InboxItem[]> {
-  if (await getDemoScenario()) return [];
   const supabase = await createClient();
   const rows = await listMyConversations(supabase);
   const profiles = await listPublicProfiles(
@@ -63,7 +60,6 @@ export async function getInbox(userId: string): Promise<InboxItem[]> {
 // One conversation: the other participant and the latest page of messages
 // (oldest first). null = not mine / doesn't exist.
 export async function getConversationPageData(conversationId: string, userId: string) {
-  if (await getDemoScenario()) return null;
   const supabase = await createClient();
   const conversation = await getConversation(supabase, conversationId);
   if (!conversation) return null;

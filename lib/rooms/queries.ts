@@ -14,9 +14,7 @@ import { listRoomSessions } from "@/lib/repositories/sessions";
 import { listRoomExercises } from "@/lib/repositories/exercises";
 import { getIceServers } from "@/lib/rooms/ice-servers";
 import { shapeRoomSessions } from "@/lib/rooms/sessions";
-import { getDemoScenario } from "@/lib/demo/state";
 import { getHiddenUserIds } from "@/lib/blocks/queries";
-import { demoRoom } from "@/lib/demo/fixtures";
 
 const PAGE_SIZE = 50;
 const MAX_MEMBERS = 4;
@@ -29,8 +27,6 @@ export async function getRoomPageData(
   roomId: string,
   userId: string,
 ): Promise<RoomPageData | null> {
-  const demo = await getDemoScenario();
-  if (demo) return demoRoom(demo, roomId);
   return loadRoomPageData(roomId, userId);
 }
 
@@ -130,8 +126,6 @@ async function loadRoomPageData(roomId: string, userId: string) {
     exercises,
     // STUN (+ TURN when configured) for the room call (WebRTC, CR 30.10.2026).
     iceServers: getIceServers(),
-    // Demo mode only: fixed "who is online" instead of realtime presence.
-    demoPresence: null as string[] | null,
   };
 }
 

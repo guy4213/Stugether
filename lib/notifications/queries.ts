@@ -14,8 +14,6 @@ import { listMyEnrollments } from "@/lib/repositories/enrollments";
 import { listPendingJoinRequests } from "@/lib/repositories/join-requests";
 import { isRoomLive } from "@/lib/stats/live";
 import { israelDayKey } from "@/lib/stats/streak";
-import { getDemoScenario } from "@/lib/demo/state";
-import { demoNotifications } from "@/lib/demo/fixtures";
 
 export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
   "invitations",
@@ -48,8 +46,6 @@ export async function getNotificationsData(
   userId: string,
   category: NotificationCategory | null,
 ): Promise<NotificationsData> {
-  const demo = await getDemoScenario();
-  if (demo) return demoNotifications(demo, category);
   return loadNotificationsData(userId, category);
 }
 

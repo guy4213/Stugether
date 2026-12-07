@@ -5,7 +5,6 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { blockUser, unblockUser } from "@/lib/repositories/blocks";
 import { getCurrentUser } from "@/lib/auth/session";
-import { DEMO_READ_ONLY } from "@/lib/demo/constants";
 
 export type BlockActionResult = { ok: boolean; error?: string };
 
@@ -24,7 +23,6 @@ function revalidateBlocks(otherId: string) {
 // "חסימה" on a student's profile or in the private chat (client QA 14.11.2026).
 export async function blockUserAction(otherId: string): Promise<BlockActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   if (!uuid.safeParse(otherId).success || otherId === user.id) {
     return { ok: false, error: "לא ניתן לחסום את עצמך" };
@@ -42,7 +40,6 @@ export async function blockUserAction(otherId: string): Promise<BlockActionResul
 
 export async function unblockUserAction(otherId: string): Promise<BlockActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   if (!uuid.safeParse(otherId).success) return { ok: false, error: "משהו השתבש" };
   try {

@@ -3,8 +3,6 @@ import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { touchLastSeen } from "@/lib/repositories/profiles";
 import { timed } from "@/lib/perf/timing";
-import { getDemoScenario } from "@/lib/demo/state";
-import { demoShell } from "@/lib/demo/fixtures";
 import {
   getCachedMyActiveRooms,
   getCachedOwnProfile,
@@ -19,8 +17,6 @@ const LAST_SEEN_THROTTLE_MS = 2 * 60 * 1000;
 // heartbeat behind "online" badges (throttled to one write per 2 minutes),
 // and whether the signup wizard is still due.
 export async function getShellData(userId: string): Promise<ShellData> {
-  const demo = await getDemoScenario();
-  if (demo) return demoShell(demo);
   return loadShellData(userId);
 }
 

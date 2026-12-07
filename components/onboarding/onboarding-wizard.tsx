@@ -106,15 +106,7 @@ function readDraft(userId: string, institutionIds: string[]): Draft | null {
 // Long enough to see the tile light up before the screen moves on.
 const AUTO_ADVANCE_MS = 170;
 
-export function OnboardingWizard({
-  userId,
-  demo,
-  data,
-}: {
-  userId: string;
-  demo: boolean;
-  data: OnboardingData;
-}) {
+export function OnboardingWizard({ userId, data }: { userId: string; data: OnboardingData }) {
   const router = useRouter();
   // Client-only component (see onboarding-client.tsx): sessionStorage is safe here.
   const [draft] = useState(() =>
@@ -276,11 +268,6 @@ export function OnboardingWizard({
 
   function finish() {
     startFinish(async () => {
-      if (demo) {
-        setEnrolled(answers.courseIds.length);
-        go("done");
-        return;
-      }
       // facultyId is UI-only (department implies it); the schema drops it.
       const result = await completeOnboarding(answers);
       if (!result.ok) {
@@ -425,7 +412,6 @@ export function OnboardingWizard({
               department?.name,
               enrolled === 1 ? "קורס אחד" : `${enrolled} קורסים`,
             ].filter((s): s is string => !!s)}
-            demo={demo}
             onContinue={() => router.push("/dashboard")}
           />
         );

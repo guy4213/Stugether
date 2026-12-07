@@ -16,8 +16,6 @@ import {
 import { listPendingJoinRequests } from "@/lib/repositories/join-requests";
 import { isRoomLive } from "@/lib/stats/live";
 import { isOnline } from "@/lib/ui/people";
-import { getDemoScenario } from "@/lib/demo/state";
-import { demoRoomsInputs } from "@/lib/demo/fixtures";
 
 const MAX_MEMBERS = 4;
 /** A session this close counts as "starting" on the card (Figma "מתחיל ב-18:00"). */
@@ -31,7 +29,7 @@ export interface RoomsFilters {
   courseId?: string;
 }
 
-// Everything the rooms page needs, from the DB or from the demo.
+// Everything the rooms page needs, from the DB.
 export interface RoomsInputs {
   userId: string;
   courses: { id: string; name: string }[];
@@ -80,8 +78,7 @@ async function loadInputs(userId: string): Promise<RoomsInputs> {
 }
 
 export async function getRoomsPageData(userId: string, filters: RoomsFilters) {
-  const demo = await getDemoScenario();
-  return shapeRooms(demo ? demoRoomsInputs(demo) : await loadInputs(userId), filters);
+  return shapeRooms(await loadInputs(userId), filters);
 }
 
 /**

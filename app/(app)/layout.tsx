@@ -20,8 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex min-h-screen flex-col bg-background">
       <AppNav {...shell} />
       <PresenceHeartbeat />
-      {/* Demo mode has no real account, so nothing to listen to. */}
-      <LiveNotifications userId={user.demo ? null : user.id} />
+      <LiveNotifications userId={user.id} />
       <div className="flex min-w-0 flex-1 flex-col">{children}</div>
       <AppFooter />
       <BottomTabBar />
