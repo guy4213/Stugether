@@ -109,12 +109,10 @@ const AUTO_ADVANCE_MS = 170;
 
 export function OnboardingWizard({
   userId,
-  demo,
   data,
   earlyAccess = false,
 }: {
   userId: string;
-  demo: boolean;
   data: OnboardingData;
   // Signed up from the early-access landing page: the thank-you message
   // opens once the signup is complete (the "done" screen).
@@ -282,12 +280,6 @@ export function OnboardingWizard({
 
   function finish() {
     startFinish(async () => {
-      if (demo) {
-        setEnrolled(answers.courseIds.length);
-        go("done");
-        if (earlyAccess) setThanksOpen(true);
-        return;
-      }
       // facultyId is UI-only (department implies it); the schema drops it.
       const result = await completeOnboarding(answers);
       if (!result.ok) {
@@ -433,7 +425,6 @@ export function OnboardingWizard({
               department?.name,
               enrolled === 1 ? "קורס אחד" : `${enrolled} קורסים`,
             ].filter((s): s is string => !!s)}
-            demo={demo}
             onContinue={() => router.push("/dashboard")}
           />
         );

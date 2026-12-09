@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Rubik } from "next/font/google";
 import { DirectionProvider } from "@/components/ui/direction";
 import { Toaster } from "@/components/ui/sonner";
-import { DemoSwitcher } from "@/components/demo/demo-switcher";
 import "./globals.css";
 
 // Rubik is the typeface of the StuGether Dashboard mockup (400–800).
@@ -30,8 +29,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             דילוג לתוכן הראשי
           </a>
           {children}
-          {/* Demo / regular mode toggle (lib/demo). */}
-          <DemoSwitcher />
           {/* Above the phone/tablet bottom tab bar (64px + safe area). */}
           <Toaster
             dir="rtl"

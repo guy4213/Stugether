@@ -10,10 +10,8 @@ import { DELETE_WINDOW_MS, MessageBubble } from "@/components/rooms/message-bubb
 import { deleteMessage, loadOlderMessages, markRoomReadAction } from "@/lib/rooms/actions";
 import { loadRoomMessagesFrom, searchRoomMessagesAction } from "@/lib/rooms/search-actions";
 import { ChatSearch, type ChatSearchHit } from "@/components/chat/chat-search";
-import { normalizeSearch } from "@/lib/ui/people";
 import type { Message } from "@/lib/repositories/messages";
 import type { RoomMember } from "@/lib/repositories/rooms";
-import { DEMO_AI_REPLY, DEMO_READ_ONLY_ERROR } from "@/lib/demo/constants";
 
 const TZ = "Asia/Jerusalem";
 const MARK_READ_THROTTLE_MS = 3000;
@@ -25,7 +23,7 @@ const AI_STATUS_MESSAGE: Record<string, string> = {
   disabled: "העוזר כבוי בחדר הזה",
 };
 
-// Same trigger as the messages route, for the demo room's simulated tutor.
+// Same trigger as the messages route (an @AI mention asks the tutor).
 export const AI_MENTION_RE = /(^|\s)@ai(\s|[.,!?]|$)/i;
 
 export type ChatMode = "group" | "ai";
@@ -44,22 +42,6 @@ export function dayLabel(iso: string): string {
     month: "long",
     timeZone: TZ,
   });
-}
-
-export function localMessage(roomId: string, fields: Partial<Message>): Message {
-  return {
-    id: crypto.randomUUID(),
-    room_id: roomId,
-    sender_id: null,
-    sender_type: "user",
-    content: "",
-    status: "complete",
-    ai_run_id: null,
-    metadata: {},
-    created_at: new Date().toISOString(),
-    deleted_at: null,
-    ...fields,
-  };
 }
 
 export function upsertMessage(list: Message[], row: Message): Message[] {
@@ -108,7 +90,6 @@ export function ChatPanel({
   canPost,
   aiAvailable,
   readOnlyReason,
-  demo,
   mode,
   onModeChange,
   exerciseTitle,
@@ -126,7 +107,6 @@ export function ChatPanel({
   canPost: boolean;
   aiAvailable: boolean;
   readOnlyReason: string;
-  demo: boolean;
   mode: ChatMode;
   onModeChange: (mode: ChatMode) => void;
   exerciseTitle: string | null;
@@ -170,12 +150,12 @@ export function ChatPanel({
   }, []);
 
   const markRead = useCallback(() => {
-    if (demo || !isMember || document.visibilityState !== "visible") return;
+    if (!isMember || document.visibilityState !== "visible") return;
     const t = Date.now();
     if (t - lastMarkRead.current < MARK_READ_THROTTLE_MS) return;
     lastMarkRead.current = t;
     void markRoomReadAction(roomId);
-  }, [demo, isMember, roomId]);
+  }, [isMember, roomId]);
 
   // Room-level "read" (SPEC §4.6): on open, on every new message while the
   // room is on screen, and when the tab comes back into view.
@@ -237,17 +217,9 @@ export function ChatPanel({
           : (membersById.get(m.sender_id ?? "")?.profile?.full_name ?? "סטודנט/ית");
 
   async function searchMessages(q: string) {
-    let found: Message[];
-    if (demo) {
-      const n = normalizeSearch(q);
-      found = [...messages]
-        .reverse()
-        .filter((m) => !m.deleted_at && normalizeSearch(m.content).includes(n));
-    } else {
-      const r = await searchRoomMessagesAction(roomId, q);
-      if (!r.ok) return { ok: false, error: r.error };
-      found = r.hits ?? [];
-    }
+    const r = await searchRoomMessagesAction(roomId, q);
+    if (!r.ok) return { ok: false, error: r.error };
+    const found: Message[] = r.hits ?? [];
     const hits = found.map((m) => ({
       id: m.id,
       createdAt: m.created_at,
@@ -262,7 +234,7 @@ export function ChatPanel({
     if (mode === "ai") onModeChange("group");
     const hit = lastHits.current.get(id);
     const oldest = messages[0];
-    if (!messages.some((m) => m.id === id) && hit && oldest && !demo) {
+    if (!messages.some((m) => m.id === id) && hit && oldest) {
       const older = await loadRoomMessagesFrom(
         roomId,
         { createdAt: hit.createdAt, id: hit.id },
@@ -287,11 +259,6 @@ export function ChatPanel({
   async function send(askAi: boolean, text = content) {
     const trimmed = text.trim();
     if (!trimmed || isSending) return;
-    if (demo) {
-      sendDemo(trimmed, askAi || AI_MENTION_RE.test(trimmed));
-      return;
-    }
-
     setIsSending(true);
     try {
       const res = await fetch(`/api/rooms/${roomId}/messages`, {
@@ -316,32 +283,7 @@ export function ChatPanel({
     }
   }
 
-  function sendDemo(text: string, askAi: boolean) {
-    setContent("");
-    stickToBottom.current = true;
-    setMessages((prev) => [
-      ...prev,
-      localMessage(roomId, { sender_id: currentUserId, content: text }),
-    ]);
-    if (!askAi) return;
-    const reply = localMessage(roomId, { sender_type: "ai", status: "streaming" });
-    setTimeout(() => setMessages((prev) => [...prev, reply]), 600);
-    setTimeout(
-      () =>
-        setMessages((prev) =>
-          upsertMessage(prev, { ...reply, status: "complete", content: DEMO_AI_REPLY }),
-        ),
-      2200,
-    );
-  }
-
   async function handleDelete(message: Message) {
-    if (demo) {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === message.id ? { ...m, deleted_at: new Date().toISOString() } : m)),
-      );
-      return;
-    }
     setBusyId(message.id);
     const result = await deleteMessage(message.id);
     setBusyId(null);
@@ -355,10 +297,6 @@ export function ChatPanel({
   }
 
   async function handleRetry(message: Message) {
-    if (demo) {
-      toast.info(DEMO_READ_ONLY_ERROR);
-      return;
-    }
     setBusyId(message.id);
     try {
       const res = await fetch(`/api/rooms/${roomId}/ai-retry`, {

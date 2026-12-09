@@ -4,7 +4,6 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { completeOnboarding as completeOnboardingRpc } from "@/lib/repositories/onboarding";
 import { getCurrentUser } from "@/lib/auth/session";
-import { DEMO_READ_ONLY } from "@/lib/demo/constants";
 import {
   HOBBIES,
   LEARNING_STYLES,
@@ -60,7 +59,6 @@ const RPC_ERRORS: Record<string, string> = {
 
 export async function completeOnboarding(input: OnboardingInput): Promise<OnboardingResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return { ok: false, error: DEMO_READ_ONLY.error ?? "" };
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
 
   const parsed = OnboardingSchema.safeParse(input);

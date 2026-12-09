@@ -8,8 +8,7 @@ import { getOnboardingData } from "@/lib/onboarding/queries";
 export const metadata: Metadata = { title: "בואו נכיר" };
 
 // The signup wizard (SPEC §4.1). Outside the (app) group: no top nav, and the
-// (app) layout sends every student who hasn't finished it here. Demo mode
-// shows a preview on the fixture catalog that saves nothing.
+// (app) layout sends every student who hasn't finished it here.
 // An early-access signup (?early=1 from the Google callback, or the account's
 // early_access flag) sees the thank-you message when the wizard is complete.
 export default async function OnboardingPage({
@@ -26,5 +25,5 @@ export default async function OnboardingPage({
 
   const early = (await searchParams)[EARLY_ACCESS_PARAM] === "1" || !!user.earlyAccess;
 
-  return <OnboardingClient userId={user.id} demo={!!user.demo} data={data} earlyAccess={early} />;
+  return <OnboardingClient userId={user.id} data={data} earlyAccess={early} />;
 }

@@ -28,7 +28,6 @@ import {
 } from "@/lib/repositories/messages";
 import { removeRoomFiles } from "@/lib/storage/server";
 import { getCurrentUser } from "@/lib/auth/session";
-import { DEMO_READ_ONLY } from "@/lib/demo/constants";
 import { sendRoomInvitationEmails } from "@/lib/email/invitations";
 
 export type ActionResult = { ok: boolean; error?: string };
@@ -65,7 +64,6 @@ function errorCode(err: unknown): string {
 // redirect() throws, so a direct join never returns.
 export async function joinOpenRoomAction(roomId: string): Promise<JoinResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const supabase = await createClient();
   try {
@@ -89,7 +87,6 @@ export async function joinOpenRoomAction(roomId: string): Promise<JoinResult> {
 
 export async function cancelJoinRequestAction(roomId: string): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const supabase = await createClient();
   try {
@@ -107,7 +104,6 @@ export async function decideJoinRequestAction(
   approve: boolean,
 ): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const supabase = await createClient();
   let outcome: Awaited<ReturnType<typeof decideRoomJoinRequest>>;
@@ -140,7 +136,6 @@ export async function inviteToRoom(
   inviteeIds: string[],
 ): Promise<ActionResult & { sent?: number }> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const ids = [...new Set(inviteeIds)].slice(0, 3);
   if (ids.length === 0) return { ok: false, error: "יש לבחור לפחות סטודנט/ית אחד/ת" };
@@ -173,7 +168,6 @@ export async function revokeRoomInvitation(
   invitationId: string,
 ): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const supabase = await createClient();
   try {
@@ -188,7 +182,6 @@ export async function revokeRoomInvitation(
 // Own message, within 5 minutes (SPEC §4.6) — enforced by soft_delete_message.
 export async function deleteMessage(messageId: string): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const supabase = await createClient();
   try {
@@ -203,7 +196,6 @@ export async function deleteMessage(messageId: string): Promise<ActionResult> {
 // whenever new messages arrive while the room is on screen.
 export async function markRoomReadAction(roomId: string): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false };
   const supabase = await createClient();
   try {
@@ -217,7 +209,6 @@ export async function markRoomReadAction(roomId: string): Promise<ActionResult> 
 // Keyset pagination backwards ("טעינת הודעות קודמות"). Returned oldest-first.
 export async function loadOlderMessages(roomId: string, before: MessageCursor): Promise<Message[]> {
   const user = await getCurrentUser();
-  if (user?.demo) return [];
   if (!user) return [];
   const supabase = await createClient();
   const rows = await listRoomMessages(supabase, roomId, { before, limit: 50 });
@@ -226,7 +217,6 @@ export async function loadOlderMessages(roomId: string, before: MessageCursor): 
 
 export async function leaveRoomAction(roomId: string): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const supabase = await createClient();
   let result;
@@ -244,7 +234,6 @@ export async function leaveRoomAction(roomId: string): Promise<ActionResult> {
 // Owner only (remove_room_member enforces it).
 export async function removeRoomMember(roomId: string, userId: string): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const supabase = await createClient();
   try {
@@ -260,7 +249,6 @@ export async function removeRoomMember(roomId: string, userId: string): Promise<
 // archiving was removed, client QA 12.11.2026). set_room_status enforces it.
 export async function setRoomStatusAction(roomId: string, status: "closed"): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const supabase = await createClient();
   try {
@@ -274,7 +262,6 @@ export async function setRoomStatusAction(roomId: string, status: "closed"): Pro
 
 export async function setRoomAiEnabled(roomId: string, aiEnabled: boolean): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const supabase = await createClient();
   try {
@@ -299,7 +286,6 @@ export async function updateRoomDetailsAction(
   input: { name?: string; topic?: string; isOpen?: boolean },
 ): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const parsed = RoomDetailsSchema.safeParse(input);
   if (!parsed.success)
@@ -320,7 +306,6 @@ export async function updateRoomDetailsAction(
 // "עדכנו כשמתפנה" on a full open room of one of my courses.
 export async function watchRoomSeatAction(roomId: string, watch: boolean): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   const supabase = await createClient();
   try {

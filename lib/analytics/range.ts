@@ -1,5 +1,5 @@
-// The progress tab's time range (?range=). Shared by the real query and the
-// demo fixtures, so it lives apart from the server-only query module.
+// The progress tab's time range (?range=). Shared with client components, so
+// it lives apart from the server-only query module.
 export type AnalyticsRange = "4w" | "8w" | "semester";
 
 // "סמסטר" = ~20 weeks back (a semester plus exam period).

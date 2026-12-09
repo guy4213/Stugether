@@ -18,9 +18,7 @@ import { isOnline } from "@/lib/ui/people";
 import { yearLabel } from "@/lib/ui/labels";
 import { isRoomLive } from "@/lib/stats/live";
 import { timed } from "@/lib/perf/timing";
-import { getDemoScenario } from "@/lib/demo/state";
 import { getHiddenUserIds } from "@/lib/blocks/queries";
-import { demoDashboard } from "@/lib/demo/fixtures";
 import type { StackPerson } from "@/components/ui/avatar-stack";
 
 const DAY_MS = 86_400_000;
@@ -75,8 +73,6 @@ export interface ActivityItem {
 }
 
 export async function getDashboardData(userId: string): Promise<DashboardData> {
-  const demo = await getDemoScenario();
-  if (demo) return demoDashboard(demo);
   return timed("page.dashboard", loadDashboardData(userId));
 }
 

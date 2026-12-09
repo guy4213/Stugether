@@ -6,12 +6,10 @@ import { ContinueButton, StepFrame } from "@/components/onboarding/step-frame";
 export function DoneStep({
   firstName,
   summary,
-  demo,
   onContinue,
 }: {
   firstName: string;
   summary: string[];
-  demo: boolean;
   onContinue: () => void;
 }) {
   return (
@@ -34,11 +32,6 @@ export function DoneStep({
             </li>
           ))}
         </ul>
-        {demo && (
-          <p className="rounded-[14px] bg-warning-soft px-4 py-2.5 text-center text-sm text-warning-ink">
-            מצב הדגמה: התשובות לא נשמרו
-          </p>
-        )}
       </div>
     </StepFrame>
   );

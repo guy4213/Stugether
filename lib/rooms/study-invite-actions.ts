@@ -10,7 +10,6 @@ import { createRoom, listActiveMembersOfRooms, listMyActiveRooms } from "@/lib/r
 import { createInvitation, listRoomPendingInvitations } from "@/lib/repositories/invitations";
 import { getCourse } from "@/lib/repositories/catalog";
 import { getCurrentUser } from "@/lib/auth/session";
-import { DEMO_READ_ONLY } from "@/lib/demo/constants";
 import { sendRoomInvitationEmails } from "@/lib/email/invitations";
 
 // "הזמנה ללמידה" as a dialog with a confirmation (client QA 11.2026). The
@@ -74,9 +73,6 @@ export async function previewStudyInvite(
   if (!uuid.safeParse(courseId).success || !uuid.safeParse(inviteeId).success) {
     return { ok: false, error: "בקשה לא תקינה" };
   }
-  if (user.demo) {
-    return { ok: true, target: { kind: "new", roomName: newRoomName(null, topicTitle) } };
-  }
   const supabase = await createClient();
   try {
     const [room] = await roomsWithSeat(supabase, user.id, courseId, inviteeId);
@@ -110,7 +106,6 @@ export async function sendStudyInvite(
   topicTitle?: string | null,
 ): Promise<SendResult> {
   const user = await getCurrentUser();
-  if (user?.demo) return DEMO_READ_ONLY;
   if (!user) return { ok: false, error: "יש להתחבר מחדש" };
   if (!uuid.safeParse(courseId).success || !uuid.safeParse(inviteeId).success) {
     return { ok: false, error: "בקשה לא תקינה" };

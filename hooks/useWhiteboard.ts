@@ -43,7 +43,7 @@ export function useWhiteboard({
   broadcast,
 }: {
   userId: string;
-  /** Can post in the room (not demo, active room). Read-only boards still render. */
+  /** Can post in the room (active room). Read-only boards still render. */
   enabled: boolean;
   ready: boolean;
   broadcast: (event: RoomBroadcastEvent, payload: Record<string, unknown>) => void;

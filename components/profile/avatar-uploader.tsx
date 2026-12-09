@@ -7,7 +7,6 @@ import { cn } from "cn";
 import { uploadAvatar, getAvatarUrl } from "@/lib/storage";
 import { choosePresetAvatar, updateAvatarPath } from "@/lib/profile/actions";
 import { PRESET_AVATAR_PATHS, defaultAvatarFor } from "@/lib/avatars/presets";
-import { DEMO_READ_ONLY_ERROR } from "@/lib/demo/constants";
 
 // The file input is addressable by id so other controls (the completion
 // card's "העלאת תמונה") can open it with <label htmlFor>.
@@ -67,9 +66,7 @@ export function AvatarUploader({
             ? "הקובץ גדול מדי (עד 2MB)"
             : err instanceof Error && err.message === "AVATAR_INVALID_TYPE"
               ? "סוג קובץ לא נתמך (JPEG, PNG או WEBP בלבד)"
-              : err instanceof Error && err.message === "DEMO_MODE"
-                ? DEMO_READ_ONLY_ERROR
-                : "העלאת התמונה נכשלה";
+              : "העלאת התמונה נכשלה";
         toast.error(message);
       } finally {
         setLocalPreview(null);

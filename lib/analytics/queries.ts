@@ -4,8 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { listMyEnrollments } from "@/lib/repositories/enrollments";
 import { listMyMessageRooms } from "@/lib/repositories/messages";
 import { listRoomCourseIds } from "@/lib/repositories/rooms";
-import { getDemoScenario } from "@/lib/demo/state";
-import { demoAnalytics } from "@/lib/demo/fixtures";
 import { rangeWeeks, type AnalyticsRange } from "@/lib/analytics/range";
 
 const WEEK_MS = 7 * 86_400_000;
@@ -16,8 +14,6 @@ export async function getAnalyticsData(
   userId: string,
   range: AnalyticsRange = "8w",
 ): Promise<AnalyticsData> {
-  const demo = await getDemoScenario();
-  if (demo) return demoAnalytics(demo, range);
   return loadAnalyticsData(userId, range);
 }
 

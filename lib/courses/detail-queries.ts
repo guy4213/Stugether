@@ -15,9 +15,7 @@ import { sharedCoursesByUser } from "@/lib/matching/shared-courses";
 import { summarizeTopics } from "@/lib/courses/topic-state";
 import { timed } from "@/lib/perf/timing";
 import { isOnline } from "@/lib/ui/people";
-import { getDemoScenario } from "@/lib/demo/state";
 import { getHiddenUserIds } from "@/lib/blocks/queries";
-import { demoCourseDetail } from "@/lib/demo/fixtures";
 
 // "Available" = connected to the platform right now (no manual toggle).
 export type MemberStatus = "available" | "offline";
@@ -26,8 +24,6 @@ export async function getCourseDetailData(
   userId: string,
   courseId: string,
 ): Promise<CourseDetailData> {
-  const demo = await getDemoScenario();
-  if (demo) return demoCourseDetail(demo, courseId);
   return timed("page.courseDetail", loadCourseDetailData(userId, courseId));
 }
 
