@@ -1,4 +1,4 @@
-// StuGether — early-access stats dashboard.
+// StuGether — early-access leads dashboard (leads + the landing page funnel).
 // Data: GET www.stugether.net/api/early-access/stats?days=… with the password
 // as a Bearer token (see app/api/early-access/stats/route.ts). Everything is
 // drawn here with plain DOM/SVG; text from the data goes in with textContent.
@@ -22,7 +22,19 @@ const RANGES = [
 // Hebrew names for the codes the API returns.
 const LABELS = {
   device: { mobile: 'נייד', desktop: 'מחשב', tablet: 'טאבלט', '': 'לא ידוע' },
-  cta: { nav: 'הבר העליון', hero: 'הכפתור הראשי למעלה', final: 'כפתור ההרשמה למטה' },
+  cta: { nav: 'הכפתור בתפריט העליון', hero: 'הכפתור הראשי למעלה (גרסה ישנה)', final: 'הכפתור "אני רוצה להירשם" למטה' },
+  form: { hero: 'הטופס בראש הדף', dialog: 'החלון מהכפתור התחתון', '': 'לא ידוע' },
+  leadOk: { new: 'ליד חדש', existing: 'האימייל כבר היה ברשימה' },
+  leadError: {
+    invalid_name: 'שם לא תקין',
+    invalid_email: 'אימייל לא תקין',
+    invalid_phone: 'טלפון לא תקין',
+    consent: 'לא אישרו את התנאים',
+    invalid: 'בקשה לא תקינה',
+    rate_limited: 'יותר מדי ניסיונות',
+    not_ready: 'תקלה: מסד הנתונים לא מוכן',
+    failed: 'תקלת שרת',
+  },
   faq: {
     1: 'צריך להגיע עם מישהו?',
     2: 'אפשר ללמוד לבד?',
@@ -344,8 +356,16 @@ function visitorsFor(data, name, detail) {
 // ---------------------------------------------------------------------------
 // Sections
 // ---------------------------------------------------------------------------
+function leadsOf(data) {
+  return data.leads ?? { total: 0, in_range: 0, daily: [], sources: [], forms: [], leads: [] };
+}
+
 function headline(data) {
   const f = data.funnel;
+  const l = leadsOf(data);
+  const started = sumOf(eventsOf(data, 'lead_start'), 'visitors');
+  const failed = sumOf(eventsOf(data, 'lead_error'));
+  const repeat = data.events.find((e) => e.event === 'lead_ok' && e.detail === 'existing')?.total ?? 0;
   const tile = (label, value, note) =>
     el('div', { class: 'card tile' }, el('p', { class: 'label', text: label }), el('p', { class: 'value', text: value }), note ? el('p', { class: 'note', text: note }) : null);
   return el(
@@ -353,12 +373,12 @@ function headline(data) {
     { class: 'headline' },
     el(
       'section',
-      { class: 'card hero', 'aria-label': 'נרשמו' },
-      el('p', { class: 'label', text: 'נרשמו להרשמה המוקדמת' }),
-      el('p', { class: 'value', text: fmt(f.signups) }),
+      { class: 'card hero', 'aria-label': 'לידים' },
+      el('p', { class: 'label', text: 'השאירו פרטים' }),
+      el('p', { class: 'value', text: fmt(l.in_range) }),
       el('p', {
         class: 'note',
-        text: `חשבונות חדשים · ${share(f.signups, f.visitors)} מהמבקרים${f.existing ? ` · ועוד ${fmt(f.existing)} עם חשבון קיים` : ''}`,
+        text: `${share(l.in_range, f.visitors)} מהמבקרים${l.total !== l.in_range ? ` · ${fmt(l.total)} בסך הכול מההתחלה` : ''}`,
       }),
     ),
     el(
@@ -366,31 +386,29 @@ function headline(data) {
       { class: 'tiles' },
       tile('כניסות לדף', fmt(f.views), 'כולל כניסות חוזרות'),
       tile('מבקרים ייחודיים', fmt(f.visitors), 'דפדפנים שונים'),
-      tile('לחצו להרשמה', fmt(f.cta), `${share(f.cta, f.visitors)} מהמבקרים`),
-      tile('הגיעו לטופס ההרשמה', fmt(f.signup_page)),
-      tile('נכשלו בהרשמה', fmt(f.failed), 'קיבלו הודעת שגיאה'),
-      tile('אישרו את המייל', fmt(f.confirmed), `${share(f.confirmed, f.signups)} מהנרשמים`),
+      tile('לחצו על כפתור ההרשמה', fmt(f.cta), `${share(f.cta, f.visitors)} מהמבקרים`),
+      tile('התחילו למלא טופס', fmt(started), `${share(started, f.visitors)} מהמבקרים`),
+      tile('נכשלו בשליחה', fmt(failed), 'קיבלו הודעת שגיאה בטופס'),
+      tile('כבר היו ברשימה', fmt(repeat), 'שלחו שוב עם אותו אימייל'),
     ),
   );
 }
 
 function funnelCard(data) {
   const f = data.funnel;
+  const l = leadsOf(data);
   const steps = [
     ['נכנסו לדף הנחיתה', f.visitors],
     ['גללו לפחות חצי דף', f.scrolled_half],
     ['הגיעו לסוף הדף', f.reached_end],
-    ['לחצו על כפתור ההרשמה', f.cta],
-    ['הגיעו לטופס ההרשמה באתר', f.signup_page],
-    ['ניסו להירשם', f.attempted],
-    ['נרשמו (חשבון חדש)', f.signups],
-    ['אישרו את המייל', f.confirmed],
-    ['השלימו את שאלון ההיכרות', f.onboarded],
+    ['לחצו על כפתור ההרשמה למטה', f.cta],
+    ['התחילו למלא טופס', sumOf(eventsOf(data, 'lead_start'), 'visitors')],
+    ['השאירו פרטים', l.in_range],
   ];
   const base = f.visitors;
   return card(
-    'המסלול: מהכניסה ועד ההרשמה',
-    'כל שלב סופר מבקרים ייחודיים; האחוז הוא מתוך מי שנכנס לדף. מי שהגיע לטופס בקישור ישיר נספר רק מהשלב שלו.',
+    'המסלול: מהכניסה ועד השארת הפרטים',
+    'כל שלב סופר מבקרים ייחודיים; האחוז הוא מתוך מי שנכנס לדף. מי שמילא את הטופס בראש הדף לא חייב ללחוץ על הכפתור למטה.',
     barList(
       steps.map(([label, value], i) => ({
         label,
@@ -403,7 +421,8 @@ function funnelCard(data) {
 }
 
 function dailyCards(data) {
-  const daily = data.daily;
+  const leadsByDay = new Map(leadsOf(data).daily.map((d) => [d.day, d.leads]));
+  const daily = data.daily.map((d) => ({ ...d, leads: leadsByDay.get(d.day) ?? 0 }));
   const pointsFor = (key) =>
     daily.map((d) => ({
       label: shortDay(d.day),
@@ -412,35 +431,40 @@ function dailyCards(data) {
       rows: [
         ['מבקרים', fmt(d.visitors)],
         ['כניסות', fmt(d.views)],
-        ['לחצו להרשמה', fmt(d.cta)],
-        ['הגיעו לטופס', fmt(d.signup_page)],
-        ['נרשמו', fmt(d.signups)],
-        ['שגיאות', fmt(d.errors)],
+        ['לחצו על כפתור ההרשמה', fmt(d.cta)],
+        ['השאירו פרטים', fmt(d.leads)],
       ],
     }));
   const tableRows = daily
     .slice()
     .reverse()
-    .map((d) => [longDay(d.day), fmt(d.visitors), fmt(d.views), fmt(d.cta), fmt(d.signup_page), fmt(d.signups), fmt(d.errors)]);
+    .map((d) => [longDay(d.day), fmt(d.visitors), fmt(d.views), fmt(d.cta), fmt(d.leads)]);
   const headers = [
     { label: 'יום' },
     { label: 'מבקרים', num: true },
     { label: 'כניסות', num: true },
-    { label: 'לחצו להרשמה', num: true },
-    { label: 'הגיעו לטופס', num: true },
-    { label: 'נרשמו', num: true },
-    { label: 'שגיאות', num: true },
+    { label: 'לחצו על כפתור ההרשמה', num: true },
+    { label: 'לידים', num: true },
   ];
   return el(
     'div',
     { class: 'grid' },
     card('מבקרים ביום', 'מבקרים ייחודיים בדף הנחיתה, לפי שעון ישראל', columnChart(pointsFor('visitors'), { name: 'מבקרים ביום' }), tableView(headers, tableRows)),
-    card('הרשמות ביום', 'חשבונות חדשים מההרשמה המוקדמת', columnChart(pointsFor('signups'), { name: 'הרשמות ביום' }), tableView(headers, tableRows)),
+    card('לידים ביום', 'מי שהשאיר פרטים, לפי שעון ישראל', columnChart(pointsFor('leads'), { name: 'לידים ביום' }), tableView(headers, tableRows)),
   );
 }
 
 function sourcesCard(data) {
-  const rows = data.sources;
+  const leadBySource = new Map(leadsOf(data).sources.map((s) => [s.source, s.leads]));
+  const seen = new Set();
+  const rows = data.sources.map((r) => {
+    seen.add(r.source);
+    return { source: r.source, visitors: r.visitors, cta: r.cta, leads: leadBySource.get(r.source) ?? 0 };
+  });
+  for (const [source, leads] of leadBySource) {
+    if (!seen.has(source)) rows.push({ source, visitors: 0, cta: 0, leads });
+  }
+  rows.sort((a, b) => b.visitors - a.visitors || b.leads - a.leads);
   return card(
     'מאיפה הגיעו',
     'לפי ?src= בקישור (למשל QR). "ישיר" = בלי מקור בקישור.',
@@ -449,11 +473,11 @@ function sourcesCard(data) {
           [
             { label: 'מקור' },
             { label: 'מבקרים', num: true },
-            { label: 'לחצו להרשמה', num: true },
-            { label: 'נרשמו', num: true },
+            { label: 'לחצו על כפתור ההרשמה', num: true },
+            { label: 'לידים', num: true },
             { label: 'המרה', num: true },
           ],
-          rows.map((r) => [sourceLabel(r.source), fmt(r.visitors), fmt(r.cta), fmt(r.signups), share(r.signups, r.visitors)]),
+          rows.map((r) => [sourceLabel(r.source), fmt(r.visitors), fmt(r.cta), fmt(r.leads), share(r.leads, r.visitors)]),
         )
       : empty(),
   );
@@ -507,7 +531,7 @@ function engagementCard(data) {
     label: mark === '100' ? 'עד הסוף' : `${mark}% מהדף`,
     value: visitorsFor(data, 'landing_scroll', mark),
   }));
-  const cta = ['nav', 'hero', 'final'].map((detail) => {
+  const cta = ['nav', 'final'].map((detail) => {
     const row = data.events.find((e) => e.event === 'landing_cta' && e.detail === detail);
     return {
       label: LABELS.cta[detail],
@@ -532,7 +556,7 @@ function engagementCard(data) {
       scroll.map((s) => ({ ...s, display: share(s.value, visitors), tooltip: [['מבקרים', fmt(s.value)]] })),
       { max: visitors, meter: true },
     ),
-    el('h3', { text: 'לחיצות על כפתורי ההרשמה' }),
+    el('h3', { text: 'לחיצות על כפתורי ההרשמה (פותחים את הטופס)' }),
     barList(cta),
     el('h3', { text: 'הסרטון' }),
     barList([
@@ -551,7 +575,31 @@ function engagementCard(data) {
   );
 }
 
-function resultsCard(data) {
+function formResultsCard(data) {
+  const l = leadsOf(data);
+  const errors = eventsOf(data, 'lead_error')
+    .map((e) => ({ label: LABELS.leadError[e.detail] ?? e.detail ?? 'שגיאה', value: e.total }))
+    .sort((a, b) => b.value - a.value);
+  const ok = eventsOf(data, 'lead_ok').map((e) => ({ label: LABELS.leadOk[e.detail] ?? e.detail, value: e.total }));
+  const started = ['hero', 'dialog'].map((form) => ({ label: LABELS.form[form], value: visitorsFor(data, 'lead_start', form) }));
+  const byForm = l.forms.map((r) => ({ label: LABELS.form[r.form] ?? 'לא ידוע', value: r.leads }));
+  return card(
+    'הצלחות וכישלונות בטופס',
+    'ניסיונות שליחה (לא מבקרים ייחודיים)',
+    el('h3', { text: 'למה נכשלו' }),
+    errors.length ? barList(errors) : empty('לא היו שגיאות בתקופה הזו.'),
+    el('h3', { text: 'שליחות' }),
+    ok.length ? barList(ok) : empty('עוד לא נשלחו טפסים.'),
+    el('h3', { text: 'התחילו למלא (מבקרים)' }),
+    barList(started),
+    el('h3', { text: 'באיזה טופס השאירו פרטים' }),
+    byForm.length ? barList(byForm) : empty(),
+  );
+}
+
+// Accounts created on the site itself (signup + Google). Signups are closed
+// for now, so this shows only if there is anything to show.
+function accountsCard(data) {
   const errors = [
     ...eventsOf(data, 'signup_error').map((e) => ({ label: LABELS.error[e.detail] ?? e.detail ?? 'שגיאה', value: e.total, kind: 'מייל' })),
     ...eventsOf(data, 'google_error').map((e) => ({ label: LABELS.googleError[e.detail] ?? `Google: ${e.detail ?? 'שגיאה'}`, value: e.total, kind: 'Google' })),
@@ -560,9 +608,10 @@ function resultsCard(data) {
   const googleClicks = sumOf(eventsOf(data, 'google_click'));
   const google = eventsOf(data, 'google_ok').map((e) => ({ label: LABELS.googleOk[e.detail] ?? e.detail, value: e.total }));
   const googleErrors = sumOf(eventsOf(data, 'google_error'));
+  if (!errors.length && !ok.length && !googleClicks && !google.length && !data.signups.length) return null;
   return card(
-    'הצלחות וכישלונות בהרשמה',
-    'ניסיונות בטופס ההרשמה (לא מבקרים ייחודיים)',
+    'הרשמות לאתר עצמו',
+    'חשבונות שנפתחו בטופס ההרשמה של האתר (כשההרשמה פתוחה)',
     el('h3', { text: 'למה נכשלו' }),
     errors.length ? barList(errors.map((e) => ({ label: e.label, note: e.kind, value: e.value }))) : empty('לא היו שגיאות בתקופה הזו.'),
     el('h3', { text: 'הרשמה במייל' }),
@@ -601,18 +650,98 @@ function referrersCard(data) {
   );
 }
 
-function signupsCard(data) {
+const PHONE_RE = /^\+?[0-9]{9,15}$/;
+
+// A phone number as the leads dashboard shows it: 050-1234567.
+function phoneLabel(phone) {
+  return /^05\d{8}$/.test(phone) ? `${phone.slice(0, 3)}-${phone.slice(3)}` : phone;
+}
+
+function leadsCard(data) {
+  const all = leadsOf(data).leads;
+  const total = leadsOf(data).in_range;
+  const search = el('input', { type: 'search', class: 'search', 'aria-label': 'חיפוש לפי שם, אימייל או טלפון', placeholder: 'חיפוש לפי שם, אימייל או טלפון', autocomplete: 'off' });
+  const holder = el('div', {});
+  const count = el('p', { class: 'sub' });
+
+  const headers = [
+    { label: 'נשלח' },
+    { label: 'שם' },
+    { label: 'אימייל', ltr: true },
+    { label: 'טלפון', ltr: true },
+    { label: 'מקור' },
+    { label: 'טופס' },
+  ];
+  const visible = () => {
+    const q = search.value.trim().toLowerCase();
+    if (!q) return all;
+    const digits = q.replace(/[^0-9+]/g, '');
+    return all.filter(
+      (r) =>
+        r.full_name.toLowerCase().includes(q) ||
+        r.email.includes(q) ||
+        (digits.length >= 3 && r.phone.includes(digits)),
+    );
+  };
+  const redraw = () => {
+    const rows = visible();
+    count.textContent =
+      rows.length === all.length
+        ? 'מי שהשאיר שם, אימייל וטלפון ואישר את התנאים — לשליחת הקישור בהשקה'
+        : `מוצגים ${fmt(rows.length)} מתוך ${fmt(all.length)}`;
+    holder.replaceChildren(
+      rows.length
+        ? table(
+            headers,
+            rows.map((r) => [stamp(r.created_at), r.full_name, r.email, phoneLabel(r.phone), sourceLabel(r.source), LABELS.form[r.form] ?? '']),
+            { tall: true },
+          )
+        : empty(all.length ? 'לא נמצאו לידים שמתאימים לחיפוש.' : 'עוד אין לידים בתקופה הזו.'),
+    );
+  };
+  search.addEventListener('input', redraw);
+  redraw();
+
+  const head = el(
+    'div',
+    { class: 'card-head' },
+    el('div', {}, el('h2', { text: `הלידים (${fmt(total)})` }), count),
+    all.length
+      ? el(
+          'div',
+          { class: 'actions' },
+          el('button', { type: 'button', class: 'btn btn-quiet btn-small', onclick: () => downloadLeadsCsv(visible()), text: 'הורדה לאקסל (CSV)' }),
+          el('button', {
+            type: 'button',
+            class: 'btn btn-quiet btn-small',
+            onclick: (e) => copy(visible().map((r) => r.email).join(', '), e.currentTarget, 'העתקת המיילים'),
+            text: 'העתקת המיילים',
+          }),
+          el('button', {
+            type: 'button',
+            class: 'btn btn-quiet btn-small',
+            onclick: (e) => copy(visible().map((r) => r.phone).join(', '), e.currentTarget, 'העתקת הטלפונים'),
+            text: 'העתקת הטלפונים',
+          }),
+        )
+      : null,
+  );
+  return el('section', { class: 'card solo' }, head, all.length ? search : null, holder);
+}
+
+function accountsListCard(data) {
+  if (!data.signups.length) return null;
   const rows = data.signups;
   const yes = (value) => el('span', { class: value ? 'yes' : 'no', text: value ? 'כן' : 'לא' });
   const head = el(
     'div',
     { class: 'card-head' },
-    el('div', {}, el('h2', { text: `הנרשמים (${fmt(rows.length)})` }), el('p', { class: 'sub', text: 'מי שנרשם דרך ההרשמה המוקדמת — לשליחת הקישור בהשקה' })),
+    el('div', {}, el('h2', { text: `חשבונות באתר (${fmt(rows.length)})` }), el('p', { class: 'sub', text: 'חשבונות שנפתחו באתר דרך ההרשמה המוקדמת' })),
     rows.length
       ? el(
           'div',
           { class: 'actions' },
-          el('button', { type: 'button', class: 'btn btn-quiet btn-small', onclick: () => downloadCsv(rows), text: 'הורדה לאקסל (CSV)' }),
+          el('button', { type: 'button', class: 'btn btn-quiet btn-small', onclick: () => downloadAccountsCsv(rows), text: 'הורדה לאקסל (CSV)' }),
           el('button', {
             type: 'button',
             class: 'btn btn-quiet btn-small',
@@ -703,11 +832,46 @@ async function copy(text, button, label) {
   }, 1800);
 }
 
-function downloadCsv(rows) {
-  const cell = (value) => {
-    const text = String(value ?? '');
-    return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-  };
+// A cell for CSV. Text that starts with = + - @ would run as a formula in Excel,
+// so it gets a leading apostrophe. Phone numbers are digits only (checked by
+// the database): written as ="05…" so Excel keeps the leading zero.
+function csvCell(value, { phone = false } = {}) {
+  const text = String(value ?? '');
+  if (phone && PHONE_RE.test(text)) return `"=""${text}"""`;
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
+
+function saveCsv(lines, name) {
+  // BOM: Excel opens UTF-8 (Hebrew) correctly.
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = el('a', { href: URL.createObjectURL(blob), download: `${name}-${new Date().toISOString().slice(0, 10)}.csv` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function downloadLeadsCsv(rows) {
+  const lines = [
+    ['נשלח', 'שם', 'אימייל', 'טלפון', 'מקור', 'טופס', 'אישר תנאים'].map((h) => csvCell(h)).join(','),
+    ...rows.map((r) =>
+      [
+        csvCell(stamp(r.created_at)),
+        csvCell(r.full_name),
+        csvCell(r.email),
+        csvCell(r.phone, { phone: true }),
+        csvCell(sourceLabel(r.source)),
+        csvCell(LABELS.form[r.form] ?? ''),
+        csvCell(stamp(r.consent_at)),
+      ].join(','),
+    ),
+  ];
+  saveCsv(lines, 'stugether-leads');
+}
+
+function downloadAccountsCsv(rows) {
+  const cell = csvCell;
   const lines = [
     ['נרשם/ה', 'אימייל', 'שם', 'דרך', 'חשבון קיים', 'מקור', 'מייל מאומת', 'השלים/ה שאלון', 'כניסה אחרונה'],
     ...rows.map((r) => [
@@ -722,13 +886,7 @@ function downloadCsv(rows) {
       stamp(r.last_sign_in_at),
     ]),
   ];
-  // BOM: Excel opens UTF-8 (Hebrew) correctly.
-  const blob = new Blob(['﻿' + lines.map((l) => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = el('a', { href: URL.createObjectURL(blob), download: `stugether-early-access-${new Date().toISOString().slice(0, 10)}.csv` });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  saveCsv(lines.map((l) => l.map((c) => cell(c)).join(',')), 'stugether-accounts');
 }
 
 // ---------------------------------------------------------------------------
@@ -755,7 +913,7 @@ async function fetchStats(password, range) {
 const ERRORS = {
   network: 'אין חיבור לשרת של האתר. בדקו את החיבור לאינטרנט ונסו שוב.',
   not_configured: 'הדשבורד עוד לא הופעל בשרת: חסרה הסיסמה (EARLY_ACCESS_STATS_PASSWORD) בהגדרות האתר ב-Vercel.',
-  not_ready: 'מסד הנתונים עוד לא עודכן (ה-migration של המעקב לא הורץ ב-Supabase).',
+  not_ready: 'מסד הנתונים עוד לא עודכן (ה-migrations של המעקב והלידים לא הורצו ב-Supabase).',
   failed: 'טעינת הנתונים נכשלה. נסו שוב בעוד רגע.',
 };
 
@@ -773,14 +931,18 @@ function render(data) {
   const open = [...dashboard.querySelectorAll('details')].map((d) => d.open);
   linksNode ??= linksCard();
   dashboard.replaceChildren(
-    headline(data),
-    funnelCard(data),
-    dailyCards(data),
-    el('div', { class: 'grid' }, sourcesCard(data), devicesCard(data)),
-    el('div', { class: 'grid' }, engagementCard(data), resultsCard(data)),
-    el('div', { class: 'grid' }, hoursCard(data), referrersCard(data)),
-    signupsCard(data),
-    linksNode,
+    ...[
+      headline(data),
+      leadsCard(data),
+      funnelCard(data),
+      dailyCards(data),
+      el('div', { class: 'grid' }, sourcesCard(data), devicesCard(data)),
+      el('div', { class: 'grid' }, engagementCard(data), formResultsCard(data)),
+      el('div', { class: 'grid' }, hoursCard(data), referrersCard(data)),
+      accountsCard(data),
+      accountsListCard(data),
+      linksNode,
+    ].filter(Boolean),
   );
   dashboard.querySelectorAll('details').forEach((d, i) => {
     if (open[i]) d.open = true;

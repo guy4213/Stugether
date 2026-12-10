@@ -9,12 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@800;900&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/logo.png">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="effects.css">
-  <link rel="stylesheet" href="hero.css">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="effects.css?v=3">
+  <link rel="stylesheet" href="hero.css?v=10">
 </head>
 <body>
-
   <a class="skip-link" href="#top">דילוג לתוכן הראשי</a>
 
   <header class="nav">
@@ -40,9 +39,18 @@
       <div class="wrap hero-inner">
         <div class="hero-copy">
           <h1>לומדים יחד עם<br>אנשים מהקורס</h1>
-          <p>מוצאים שותפים ללמידה מתוך הקורס שלכם, מתחברים, פותחים חדר לימוד ומתקדמים ביחד. צריכים עזרה? תמיד יש לכם פרטנרים לחשיבה משותפת בחדר וגם עוזר חכם לצידכם.</p>
+          <p>מוצאים שותפים ללמידה מתוך הקורס שלכם, מתחברים, פותחים חדר לימוד ומתקדמים ביחד. צריכים עזרה? תמיד יש לכם פרטנרים לחשיבה משותפת בחדר הלמידה וגם עוזר חכם לצידכם.</p>
           <strong>חודשיים במתנה לנרשמים מוקדם</strong>
-          <button class="btn btn-primary" data-goto="join" data-track="hero">להרשמה מוקדמת</button>
+          <form class="lead-form" id="lead-form" data-form="hero">
+            <input name="name" autocomplete="name" placeholder="שם מלא" aria-label="שם מלא" required>
+            <input name="email" type="email" autocomplete="email" placeholder="אימייל" aria-label="אימייל" required>
+            <input name="phone" type="tel" autocomplete="tel" placeholder="טלפון" aria-label="טלפון" pattern="[0-9+\(\) \-]{9,17}" title="מספר טלפון, לדוגמה 050-1234567" required>
+            <label class="consent"><input type="checkbox" name="consent" required><span>אני מסכים/ה לתנאי השימוש ול<a href="https://www.stugether.net/privacy" target="_blank" rel="noopener">מדיניות הפרטיות<span class="sr-only"> (נפתח בלשונית חדשה)</span></a></span></label>
+            <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <p class="form-error" role="alert" hidden></p>
+            <button class="btn btn-primary" type="submit">להרשמה מוקדמת</button>
+          </form>
+          <div class="lead-done" id="lead-done" role="status"></div>
         </div>
 
         <!-- קישוט בלבד, מוסתר מקוראי מסך -->
@@ -90,6 +98,15 @@
           <span aria-hidden="true"></span>
         </button>
       </div>
+    </section>
+
+    <section class="cta" id="join">
+      <span class="aura aura-a" aria-hidden="true"></span><span class="aura aura-b" aria-hidden="true"></span>
+      <span class="eyebrow">לנרשמים מוקדם</span>
+      <h2>חודשיים <u>במתנה</u></h2>
+      <p>חודשיים של גישה מלאה לכל תכני הפלטפורמה.</p>
+      <p class="muted">עולים לאוויר ב - 3.1.2027 בשעה 10:00</p>
+      <button class="btn btn-white" data-signup data-track="final">אני רוצה להירשם להרשמה מוקדמת ולקבל חודשיים מתנה <span aria-hidden="true">←</span></button>
     </section>
 
     <section class="countdown">
@@ -227,14 +244,6 @@
       </div>
     </section>
 
-    <section class="cta" id="join">
-      <span class="aura aura-a" aria-hidden="true"></span><span class="aura aura-b" aria-hidden="true"></span>
-      <span class="eyebrow">לנרשמים מוקדם</span>
-      <h2>חודשיים <u>במתנה</u></h2>
-      <p>חודשיים של גישה מלאה לכל תכני הפלטפורמה.</p>
-      <p class="muted">עולים לאוויר ב - 3.1.2027 בשעה 10:00</p>
-      <a class="btn btn-white" href="https://www.stugether.net/signup?early=1" data-track="final">אני רוצה להירשם להרשמה מוקדמת ולקבל חודשיים מתנה <span aria-hidden="true">←</span></a>
-    </section>
   </main>
 
   <footer class="footer">
@@ -248,11 +257,33 @@
       <nav dir="rtl" aria-label="קישורי מידע">
         <a href="accessibility.html">הצהרת נגישות</a>
         <a href="https://www.stugether.net/privacy">מדיניות פרטיות</a>
+        <a>תנאי שימוש</a>
       </nav>
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <dialog id="signup" aria-labelledby="signup-title">
+    <button class="close" type="button" aria-label="סגירה">×</button>
+    <form id="signup-form" data-form="dialog">
+      <h2 id="signup-title">הרשמה מוקדמת</h2>
+      <p>חודשיים במתנה לנרשמים מוקדם.</p>
+      <label>שם מלא <input name="name" autocomplete="name" required></label>
+      <label>אימייל <input name="email" type="email" dir="ltr" autocomplete="email" required></label>
+      <label>טלפון <input name="phone" type="tel" dir="ltr" autocomplete="tel" pattern="[0-9+\(\) \-]{9,17}" title="מספר טלפון, לדוגמה 050-1234567" required></label>
+      <label class="consent"><input type="checkbox" name="consent" required><span>אני מסכים/ה לתנאי השימוש ול<a href="https://www.stugether.net/privacy" target="_blank" rel="noopener">מדיניות הפרטיות<span class="sr-only"> (נפתח בלשונית חדשה)</span></a></span></label>
+      <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="form-error" role="alert" hidden></p>
+      <button class="btn btn-primary" type="submit">להרשמה</button>
+    </form>
+    <div id="signup-done" role="status" hidden>
+      <h2 tabindex="-1">תודה רבה!</h2>
+      <p>נרשמת להרשמה המוקדמת וקבלת חודשיים מתנה לשימוש בפלטפורמה :)</p>
+      <p>בעלייה לאוויר ב - 3/1/2027 יום ראשון, בשעה 10:00 בבוקר, יישלח אלייך לינק עם קישור לאתר.</p>
+      <p><strong>למידה מוצלחת!</strong></p>
+    </div>
+  </dialog>
+
+  <script src="script.js?v=5"></script>
   <script src="effects.js" defer></script>
 </body>
 </html>

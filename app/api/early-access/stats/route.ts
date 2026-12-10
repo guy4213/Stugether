@@ -2,11 +2,12 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getEarlyAccessStats } from "@/lib/repositories/early-access";
+import { getEarlyAccessLeads, getEarlyAccessStats } from "@/lib/repositories/early-access";
 
 // GET /api/early-access/stats?days=7|30|...|all — the early-access stats
-// dashboard (early-access-stats/, its own Vercel project and address). It
-// returns the registrants' emails, so it is behind a password: the
+// leads dashboard (early-access-stats/, its own Vercel project and address):
+// the funnel stats plus the leads (name, email, phone) under "leads". It
+// returns personal details, so it is behind a password: the
 // EARLY_ACCESS_STATS_PASSWORD env var, sent as "Authorization: Bearer ...".
 // Without the env var the endpoint is off. The dashboard is on another
 // origin; there are no cookies, so any origin may call it with the password.
@@ -52,11 +53,13 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const stats = await getEarlyAccessStats(
-      createAdminClient(),
-      parseDays(request.nextUrl.searchParams.get("days")),
-    );
-    return reply(stats, 200);
+    const client = createAdminClient();
+    const days = parseDays(request.nextUrl.searchParams.get("days"));
+    const [stats, leads] = await Promise.all([
+      getEarlyAccessStats(client, days),
+      getEarlyAccessLeads(client, days),
+    ]);
+    return reply({ ...stats, leads }, 200);
   } catch (err) {
     // PGRST202: the function isn't there yet (the migration wasn't applied).
     const code = (err as { code?: string } | null)?.code;

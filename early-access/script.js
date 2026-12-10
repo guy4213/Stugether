@@ -16,63 +16,16 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-// נגן יוטיוב נטען רק כשלוחצים על התמונה
-document.querySelectorAll('[data-youtube]').forEach((button) => {
-  button.addEventListener('click', () => {
-    track('landing_video');
-    const frame = document.createElement('iframe');
-    // כתוביות מוצגות כברירת מחדל (בעברית, ברגע שיועלו ב-YouTube Studio)
-    frame.src = `https://www.youtube-nocookie.com/embed/${button.dataset.youtube}?autoplay=1&rel=0&playsinline=1&cc_load_policy=1&cc_lang_pref=he&hl=he`;
-    frame.title = 'סרטון על StuGether';
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    button.replaceWith(frame);
-    frame.focus();
-  });
-});
-
-// "להרשמה מוקדמת" בראש הדף מוביל לאזור "חודשיים במתנה", ומשם עוברים להרשמה באתר
-document.querySelectorAll('[data-goto]').forEach((button) => {
-  button.addEventListener('click', () => {
-    const target = document.getElementById(button.dataset.goto);
-    target.scrollIntoView({ block: 'center' });
-    // גם הפוקוס עובר לשם, כדי שמשתמשי מקלדת וקורא מסך ימשיכו מהמקום הנכון
-    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-    target.focus({ preventScroll: true });
-  });
-});
-
-// כפתור "עצירת אנימציה" (WCAG 2.2.2): עוצר את כל התנועה ב-hero, ונזכר בבחירה
-(() => {
-  const toggle = document.querySelector('.motion-toggle');
-  if (!toggle) return;
-  const KEY = 'stugether-motion-paused';
-  function apply(paused) {
-    document.documentElement.classList.toggle('motion-paused', paused);
-    toggle.setAttribute('aria-pressed', String(paused));
-    toggle.textContent = paused ? 'הפעלת אנימציה' : 'עצירת אנימציה';
-    document.dispatchEvent(new CustomEvent('motionchange'));
-  }
-  let saved = false;
-  try { saved = localStorage.getItem(KEY) === '1'; } catch {}
-  if (saved) apply(true);
-  toggle.addEventListener('click', () => {
-    const paused = !document.documentElement.classList.contains('motion-paused');
-    try { localStorage.setItem(KEY, paused ? '1' : '0'); } catch {}
-    apply(paused);
-  });
-})();
-
-// מעקב אנונימי לדשבורד ההרשמה המוקדמת (נשמר ב-www.stugether.net): כניסות, גלילה,
-// לחיצות, סרטון ושאלות. בלי עוגיות ובלי פרטים אישיים: מזהה מבקר אקראי ב-localStorage,
-// והמקור מהקישור (?src=qr בקוד ה-QR, או ?utm_source=). המקור והמזהה עוברים לקישור
-// ההרשמה, כדי שהרשמה תשויך לביקור שהוביל אליה.
+// ---------------------------------------------------------------------------
+// השרת של האתר הראשי: שם נשמרים הלידים והמעקב האנונימי (הדשבורד קורא משם).
 // בבדיקה מקומית (localhost / 127.0.0.1) הכול הולך לאתר שרץ מקומית בפורט 3000.
+// ---------------------------------------------------------------------------
 const SITE = ['localhost', '127.0.0.1'].includes(location.hostname)
   ? `http://${location.hostname}:3000`
   : 'https://www.stugether.net';
 
+// מעקב אנונימי: בלי עוגיות ובלי פרטים אישיים. מזהה מבקר אקראי ב-localStorage,
+// והמקור מהקישור (?src=qr בקוד ה-QR, או ?utm_source=).
 const visit = (() => {
   const params = new URLSearchParams(location.search);
   const clean = (value) => (value && /^[A-Za-z0-9._-]{1,64}$/.test(value) ? value : null);
@@ -111,17 +64,175 @@ function track(event, detail) {
 
 track('landing_view');
 
-// הכפתור התחתון: להרשמה באתר, עם המקור והמזהה
-const signupLink = document.querySelector('[data-track="final"]');
-if (signupLink) {
-  const url = new URL('/signup', SITE);
-  url.searchParams.set('early', '1');
-  if (visit.source) url.searchParams.set('src', visit.source);
-  if (visit.visitor) url.searchParams.set('vid', visit.visitor);
-  signupLink.href = url.href;
+// ---------------------------------------------------------------------------
+// טפסי ההרשמה המוקדמת: הטופס בראש הדף והחלון שנפתח מהכפתור התחתון.
+// שם מלא, אימייל, טלפון ואישור תנאי השימוש ומדיניות הפרטיות. ההרשמה לאתר עצמו
+// סגורה כרגע, ולכן רק הפרטים האלה נשמרים (בדשבורד הלידים).
+// ---------------------------------------------------------------------------
+const THANKS = {
+  title: 'תודה רבה!',
+  lines: [
+    'נרשמת להרשמה המוקדמת וקבלת חודשיים מתנה לשימוש בפלטפורמה :)',
+    'בעלייה לאוויר ב - 3/1/2027 יום ראשון, בשעה 10:00 בבוקר, יישלח אלייך לינק עם קישור לאתר.',
+  ],
+  closing: 'למידה מוצלחת!',
+};
+
+const ERRORS = {
+  invalid_name: 'נא להזין שם מלא.',
+  invalid_email: 'כתובת האימייל לא נראית תקינה.',
+  invalid_phone: 'מספר הטלפון לא נראה תקין, לדוגמה 050-1234567.',
+  consent: 'כדי להירשם צריך לאשר את תנאי השימוש ואת מדיניות הפרטיות.',
+  rate_limited: 'בוצעו יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.',
+};
+const GENERIC_ERROR = 'משהו השתבש ולא הצלחנו לשמור את הפרטים. נסו שוב בעוד רגע.';
+
+// שולח את הטופס לשרת. מחזיר { ok } או { ok: false, message }.
+async function sendLead(form) {
+  const data = new FormData(form);
+  const body = JSON.stringify({
+    name: data.get('name'),
+    email: data.get('email'),
+    phone: data.get('phone'),
+    consent: data.get('consent') === 'on',
+    hp: data.get('hp') || '',
+    form: form.dataset.form,
+    visitor: visit.visitor,
+    source: visit.source,
+  });
+  try {
+    // text/plain: בקשה פשוטה בין שני דומיינים, בלי preflight
+    const res = await fetch(`${SITE}/api/early-access/lead`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body,
+    });
+    const json = await res.json().catch(() => null);
+    if (res.ok && json && json.ok === true) return { ok: true };
+    return { ok: false, message: ERRORS[json && json.error] || GENERIC_ERROR };
+  } catch {
+    return { ok: false, message: GENERIC_ERROR };
+  }
 }
 
-// לחיצות על כפתורי ההרשמה (בר עליון, hero ולמטה)
+// מחברים טופס: ספירת "התחיל למלא", שליחה, שגיאה והודעת תודה
+function wireLeadForm(form, onSuccess) {
+  const error = form.querySelector('.form-error');
+  const submit = form.querySelector('[type="submit"]');
+  const label = submit.textContent;
+
+  form.addEventListener('focusin', () => track('lead_start', form.dataset.form), { once: true });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    error.hidden = true;
+    submit.disabled = true;
+    submit.textContent = 'שולחים...';
+    const result = await sendLead(form);
+    submit.disabled = false;
+    submit.textContent = label;
+    if (result.ok) return onSuccess();
+    error.textContent = result.message;
+    error.hidden = false;
+  });
+}
+
+// הטופס בראש הדף: אחרי השליחה מוחלף בהודעת התודה
+const lead = document.getElementById('lead-form');
+wireLeadForm(lead, () => {
+  const box = document.getElementById('lead-done');
+  const title = document.createElement('b');
+  title.textContent = THANKS.title;
+  box.replaceChildren(title);
+  for (const text of [...THANKS.lines, THANKS.closing]) {
+    const line = document.createElement('span');
+    line.textContent = text;
+    box.append(line);
+  }
+  lead.hidden = true;
+});
+
+// חלון ההרשמה מהכפתור התחתון (ומהכפתור בתפריט)
+const dialog = document.getElementById('signup');
+const form = document.getElementById('signup-form');
+const done = document.getElementById('signup-done');
+
+function openSignup() {
+  if (dialog.open) return;
+  form.reset();
+  form.querySelector('.form-error').hidden = true;
+  form.hidden = false;
+  done.hidden = true;
+  dialog.showModal();
+}
+
+document.querySelectorAll('[data-signup]').forEach((button) => {
+  button.addEventListener('click', openSignup);
+});
+
+dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+
+wireLeadForm(form, () => {
+  form.hidden = true;
+  done.hidden = false;
+  // הפוקוס עובר להודעה, כדי שקורא מסך יקריא אותה
+  done.querySelector('h2').focus();
+});
+
+// נגן יוטיוב נטען רק כשלוחצים על התמונה
+document.querySelectorAll('[data-youtube]').forEach((button) => {
+  button.addEventListener('click', () => {
+    track('landing_video');
+    const frame = document.createElement('iframe');
+    // כתוביות מוצגות כברירת מחדל (בעברית, ברגע שיועלו ב-YouTube Studio)
+    frame.src = `https://www.youtube-nocookie.com/embed/${button.dataset.youtube}?autoplay=1&rel=0&playsinline=1&cc_load_policy=1&cc_lang_pref=he&hl=he`;
+    frame.title = 'סרטון על StuGether';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    button.replaceWith(frame);
+    frame.focus();
+  });
+});
+
+// "להרשמה מוקדמת" בתפריט גולל לאזור "חודשיים במתנה" ופותח את טופס ההרשמה אוטומטית
+document.querySelectorAll('[data-goto]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const target = document.getElementById(button.dataset.goto);
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+    if (!smooth) return openSignup();
+    // פותחים בסיום הגלילה (עם גיבוי למקרה שהדפדפן לא תומך באירוע)
+    let opened = false;
+    const open = () => { if (!opened) { opened = true; openSignup(); } };
+    window.addEventListener('scrollend', open, { once: true });
+    setTimeout(open, 1200);
+  });
+});
+
+// כפתור "עצירת אנימציה" (WCAG 2.2.2): עוצר את כל התנועה ב-hero, ונזכר בבחירה
+(() => {
+  const toggle = document.querySelector('.motion-toggle');
+  if (!toggle) return;
+  const KEY = 'stugether-motion-paused';
+  function apply(paused) {
+    document.documentElement.classList.toggle('motion-paused', paused);
+    toggle.setAttribute('aria-pressed', String(paused));
+    toggle.textContent = paused ? 'הפעלת אנימציה' : 'עצירת אנימציה';
+    document.dispatchEvent(new CustomEvent('motionchange'));
+  }
+  let saved = false;
+  try { saved = localStorage.getItem(KEY) === '1'; } catch {}
+  if (saved) apply(true);
+  toggle.addEventListener('click', () => {
+    const paused = !document.documentElement.classList.contains('motion-paused');
+    try { localStorage.setItem(KEY, paused ? '1' : '0'); } catch {}
+    apply(paused);
+  });
+})();
+
+// לחיצות על כפתורי ההרשמה (בתפריט ובאזור "חודשיים במתנה")
 document.querySelectorAll('[data-track]').forEach((el) => {
   el.addEventListener('click', () => track('landing_cta', el.dataset.track));
 });

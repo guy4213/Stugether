@@ -243,6 +243,16 @@ details.table-view { margin-top: 12px; font-size: 14px; }
 details.table-view summary { cursor: pointer; color: var(--text-2); }
 details.table-view[open] summary { margin-bottom: 8px; }
 
+.search {
+  font: inherit;
+  inline-size: min(100%, 360px);
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--axis);
+  background: var(--surface);
+  color: var(--text);
+}
 .card-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; justify-content: space-between; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
