@@ -30,7 +30,7 @@
 .hero-copy { max-width: 470px; position: relative; z-index: 2; text-align: right; }
 .hero h1 { font-family: Heebo, Rubik, sans-serif; font-size: clamp(2.3rem, 3.9vw, 3.2rem); font-weight: 900; line-height: 1.24; letter-spacing: -.015em; text-wrap: balance; }
 .hero-copy p { margin-block: 20px 18px; color: #cdd8ee; font-size: 1.08rem; line-height: 1.75; }
-.hero-copy strong { display: block; font-size: 1.1rem; margin-bottom: 14px; color: var(--mint); }
+.hero-copy strong { display: block; width: min(340px, 100%); font-size: clamp(1.9rem, 8.5vw, 2.4rem); font-weight: 900; line-height: 1.2; text-wrap: balance; margin-bottom: 18px; color: var(--mint); }
 
 /* כפתור */
 .btn-primary {
@@ -45,7 +45,24 @@
   transition: left .7s var(--ease);
 }
 .btn-primary:hover::after { left: 130%; }
-.hero-copy .btn { width: 340px; max-width: 100%; padding-block: 15px; font-size: 1.15rem; border-radius: 12px; }
+.hero-copy .btn { width: min(340px, 100%); padding-block: 15px; font-size: 1.15rem; border-radius: 12px; }
+
+/* טופס לידים מתחת לכפתור */
+.lead-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: min(340px, 100%); }
+.lead-form[hidden] { display: none; }
+.lead-form input { font: inherit; font-size: 16px; border-radius: 10px; padding: 10px 14px; }
+.lead-form input { width: 100%; text-align: right; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.28); }
+.lead-form input::placeholder { color: #b9c6e0; }
+.lead-form input:focus { outline: 2px solid var(--cyan-2); outline-offset: 1px; }
+.lead-form .btn { margin-top: 6px; }
+.lead-form .consent { color: #cdd8ee; }
+.lead-form .consent input { width: 20px; padding: 0; border-radius: 4px; accent-color: var(--cyan-2); }
+.lead-done:not(:empty) { margin-top: 22px; color: var(--mint); font-weight: 600; }
+.lead-done b { display: block; font-size: 1.25rem; font-weight: 800; margin-bottom: 4px; }
+.lead-done span { display: block; margin-bottom: 4px; font-weight: 500; line-height: 1.55; color: #e4ecfb; }
+.lead-form .form-error { color: #ffb3b3; }
+.lead-form .btn[disabled] { opacity: .7; cursor: progress; }
+.lead-form { animation: fade .8s ease 1.5s backwards; }
 
 /* רצף הכניסה: אורות, כותרת, טקסט, אובייקטים, ולבסוף הכפתור */
 .hero h1 { animation: rise .8s var(--ease) .2s both; }
@@ -117,6 +134,7 @@
 
 @media (max-width: 800px) {
   .hero { min-height: 0; }
+  .lead-form, .hero-copy .lead-form .btn { width: 100%; }
   .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 84px 20px; }
   .hero h1 { font-size: clamp(2.1rem, 10vw, 2.8rem); }
   .scene-box { width: 100%; max-width: 520px; margin-inline: auto; }
@@ -145,5 +163,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero *, details p { animation: none !important; }
+  .hero *, dialog, details p { animation: none !important; }
 }

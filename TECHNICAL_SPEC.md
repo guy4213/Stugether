@@ -369,6 +369,26 @@ push_subscriptions (
 
 `CHECK (user_a_id < user_b_id)` נותן ייחודיות של שיחת 1:1 בעמודה אחת — בלי טבלת participants, ו-RLS הופך ל-`auth.uid() IN (user_a_id, user_b_id)`.
 
+### 3.6.1 מעקב הרשמה מוקדמת (07.12.2026)
+
+```sql
+early_access_events (
+  id bigint PK, created_at, event text NOT NULL, -- landing_view / landing_scroll / landing_cta / landing_video / landing_faq / signup_view / signup_error / signup_ok / google_click / google_ok / google_error
+  detail, visitor_id, source, device, referrer text  -- טוקנים קצרים בלבד (early_access_token)
+)
+early_access_signups (
+  user_id uuid PK FK auth.users ON DELETE CASCADE, created_at,
+  method text ('email' | 'google'), source, visitor_id, existing_account boolean
+)
+-- RLS forced, no policies, no grants. Writes: track_early_access_event (anon), the auth.users trigger
+-- (email, user metadata early_access), record_early_access_signup (authenticated, Google callback).
+-- Reads: early_access_stats(p_days) — service_role only, via /api/early-access/stats (password).
+```
+
+דף הנחיתה (`early-access/`, דומיין אחר) שולח אירועים ב-`sendBeacon` כ-`text/plain` ל-`POST /api/early-access/track` (בלי preflight; תמיד 204; בוטים מסוננים לפי User-Agent). אירועי ההצלחה והשגיאה נרשמים בשרת (`signUp`, `/auth/callback`) ב-`after()`, דרך client אנונימי בלי session (`lib/supabase/anon.ts`), כך שהמעקב לא מאט ולא שובר הרשמה. הדשבורד (`early-access-stats/`, פרויקט Vercel נפרד) קורא את `GET /api/early-access/stats` עם `Authorization: Bearer <EARLY_ACCESS_STATS_PASSWORD>`.
+
+**לידים (09.12.2026, migration `20261209000001_early_access_leads`).** `early_access_leads`: שורה לכל אימייל (נשמר באותיות קטנות, `UNIQUE`): שם (2-120), טלפון (ספרות עם `+` אופציונלי, 9-15), `consent_at` ו-`consent_text` (גרסת הנוסח שאושר, `landing-2026-12-09`), טופס (`hero`/`dialog`), מקור, מזהה מבקר, מכשיר. RLS מופעל עם FORCE וללא grants. הכתיבה: `submit_early_access_lead` (service_role בלבד, כדי שהמפתח הציבורי לא יוכל לכתוב ישירות), מחזירה `new`/`existing`, בלי לדרוס פרטים קיימים; `RATE_LIMITED` אחרי 5 לידים חדשים למבקר בשעה או 300 בסך הכול ב-10 דקות (חסם לשטף, לא הגנה מבוטים נחושים). הקריאה: `early_access_leads(p_days)` (service_role בלבד). הטופס שולח `POST /api/early-access/lead` (JSON כ-`text/plain`, בלי preflight; CORS פתוח): הבדיקות ב-`lib/early-access/lead.ts` (שם שמתחיל ב-`= + - @` נדחה בגלל הזרקת נוסחאות ב-CSV; שדה פיתיון `hp` מלא = הצלחה מדומה בלי שמירה), הלקוח לוקח `createAdminClient()` ולכן דורש `SUPABASE_SERVICE_ROLE_KEY` בפרודקשן. התשובה זהה לליד חדש ולקיים. נוספו אירועים: `lead_start` (מהדף), `lead_ok` / `lead_error` (מהשרת). `/api/early-access/stats` מחזיר גם `leads` (סיכומים, לפי יום, מקור וטופס, והרשימה עד 5000). הדשבורד מציג, מעבר לפאנל הקודם, את הלידים עם חיפוש וייצוא (טלפון נכתב ל-CSV כ-`="05…"` כדי ש-Excel לא יאבד את ה-0, וטקסט שמתחיל ב-`= + - @` מקבל גרש).
+
 ### 3.7 Unread — למה `last_read_at` ולא counter
 
 |        | `last_read_at` (נבחר)     | counter ב-DB                   |
@@ -689,6 +709,8 @@ NEXT_PUBLIC_SENTRY_DSN
 SENTRY_AUTH_TOKEN
 SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID   # ל-Supabase CLI מקומי (supabase/.env), לא ל-Next
 SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET
+EARLY_ACCESS_STATS_PASSWORD     # server בלבד; הסיסמה של דשבורד ההרשמה המוקדמת (ריק = כבוי)
+SIGNUP_OPEN                     # 1 = ההרשמה פתוחה; אחרת סגורה (lib/auth/signup-gate.ts). שינוי דורש deploy
 ```
 
 **Google:** הספק מוגדר ב-`[auth.external.google]` ב-`supabase/config.toml` (כבוי כברירת מחדל מקומית — ה-CLI לא עולה בלי client_id). ב-production: Supabase Dashboard → Authentication → Providers → Google, ו-`<site>/auth/callback` ב-Redirect URLs. ב-Google Cloud Console ה-redirect הוא `https://<project>.supabase.co/auth/v1/callback`. ההתחברות עצמה: `signInWithGoogle` ב-`lib/auth/actions.ts` → Google → `/auth/callback` (PKCE) → `/dashboard`, וה-layout של `(app)` שולח סטודנט בלי `onboarded_at` ל-`/onboarding`.

@@ -6,6 +6,9 @@ import { timed } from "@/lib/perf/timing";
 export interface SessionUser {
   id: string;
   email: string | null;
+  // Signed up from the early-access landing page (user metadata early_access,
+  // lib/auth/early-access.ts).
+  earlyAccess?: boolean;
 }
 
 // Kept out of components/**, app/**/page.tsx and app/**/layout.tsx per the
@@ -23,5 +26,10 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const { data, error } = await timed("render.getClaims", supabase.auth.getClaims());
   if (error || !data?.claims?.sub) return null;
   const email = data.claims.email;
-  return { id: data.claims.sub, email: typeof email === "string" ? email : null };
+  const metadata = data.claims.user_metadata as Record<string, unknown> | undefined;
+  return {
+    id: data.claims.sub,
+    email: typeof email === "string" ? email : null,
+    earlyAccess: metadata?.early_access === true,
+  };
 });

@@ -22,6 +22,7 @@ import {
 } from "@/components/onboarding/steps/preference-steps";
 import { PhotoStep } from "@/components/onboarding/steps/photo-step";
 import { DoneStep } from "@/components/onboarding/steps/done-step";
+import { EarlyAccessThanks } from "@/components/auth/early-access-thanks";
 import { getCatalogForInstitution, getDepartmentCourses } from "@/lib/catalog/queries";
 import type { DepartmentCourse } from "@/lib/catalog/queries";
 import { completeOnboarding } from "@/lib/onboarding/actions";
@@ -106,8 +107,19 @@ function readDraft(userId: string, institutionIds: string[]): Draft | null {
 // Long enough to see the tile light up before the screen moves on.
 const AUTO_ADVANCE_MS = 170;
 
-export function OnboardingWizard({ userId, data }: { userId: string; data: OnboardingData }) {
+export function OnboardingWizard({
+  userId,
+  data,
+  earlyAccess = false,
+}: {
+  userId: string;
+  data: OnboardingData;
+  // Signed up from the early-access landing page: the thank-you message
+  // opens once the signup is complete (the "done" screen).
+  earlyAccess?: boolean;
+}) {
   const router = useRouter();
+  const [thanksOpen, setThanksOpen] = useState(false);
   // Client-only component (see onboarding-client.tsx): sessionStorage is safe here.
   const [draft] = useState(() =>
     readDraft(
@@ -277,6 +289,7 @@ export function OnboardingWizard({ userId, data }: { userId: string; data: Onboa
       }
       setEnrolled(result.enrolled);
       go("done");
+      if (earlyAccess) setThanksOpen(true);
     });
   }
 
@@ -475,6 +488,7 @@ export function OnboardingWizard({ userId, data }: { userId: string; data: Onboa
           </div>
         </div>
       </main>
+      <EarlyAccessThanks open={thanksOpen} onDone={() => setThanksOpen(false)} />
     </div>
   );
 }

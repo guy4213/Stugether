@@ -157,10 +157,12 @@ test("qa: approval re-checks enrollment; a declined requester waits before askin
     { commit: true },
   );
   await request(db, U.a4);
+  // Look the request up before the transaction: PGlite has one connection, so a
+  // query outside the open transaction would wait for it forever.
+  const declined = await pendingId(db, U.a4);
   await db.asUser(
     U.a1,
-    async (tx) =>
-      tx.query("select public.decide_room_join_request($1, false)", [await pendingId(db, U.a4)]),
+    (tx) => tx.query("select public.decide_room_join_request($1, false)", [declined]),
     { commit: true },
   );
   await db.asUser(U.a4, (tx) =>
