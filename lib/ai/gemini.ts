@@ -13,11 +13,11 @@ import { GoogleGenAI } from "@google/genai";
 // parsing, backoff and auth headers by hand.
 //
 // Model default: GEMINI_MODEL is read from env; if unset we fall back to
-// "gemini-2.5-flash" — the current Gemini flash-tier model (fast + cheap,
+// "gemini-3.5-flash-lite" — the current Gemini flash-tier model (fast + cheap,
 // appropriate for a short group-chat assistant reply per TECHNICAL_SPEC §6.5).
 // -----------------------------------------------------------------------------
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 export type GeminiRole = "system" | "user" | "model";
 
