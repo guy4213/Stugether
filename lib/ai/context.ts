@@ -120,7 +120,7 @@ export async function buildRoomAiContext(roomId: string): Promise<RoomAiContext>
   if (exercise?.file_path) {
     exerciseParts.push(
       exerciseFile
-        ? `(הקובץ "${exercise.file_name ?? "קובץ"}" מצורף לשיחה — זה התרגיל. קרא אותו והתייחס לתוכן שלו.)`
+        ? `(הקובץ "${exercise.file_name ?? "קובץ"}" מצורף לשיחה — זה התרגיל. קרא את כל הקובץ, כל העמודים. כשסטודנט מזכיר שאלה, סעיף או מספר עמוד, מצא אותו בקובץ בעצמך והתייחס לתוכן המדויק שלו — אל תבקש מהם להעתיק את השאלה.)`
         : `(קובץ מצורף: ${exercise.file_name ?? "קובץ"}. התוכן אינו זמין לך כרגע — בקשו מהם לכתוב את השאלה.)`,
     );
   }
