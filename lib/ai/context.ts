@@ -112,6 +112,7 @@ export async function buildRoomAiContext(roomId: string): Promise<RoomAiContext>
       };
     } catch (err) {
       Sentry.captureException(err, { extra: { room_id: roomId, exercise_id: exercise.id } });
+      console.error(`[ai] exercise file download failed room=${roomId}: ${String(err)}`);
     }
   }
 

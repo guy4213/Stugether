@@ -51,6 +51,7 @@ export async function startAiRunAndSchedule(input: {
     // NOT_ALLOWED / INVALID_ARGUMENT here would be a bug in OUR call (the
     // caller always passes an authenticated user and their own message) —
     // report and move on rather than failing the whole request.
+    console.error(`[ai] start_ai_run failed room=${input.roomId}: ${errorMessageOf(err)}`);
     Sentry.captureException(err, {
       extra: {
         room_id: input.roomId,
@@ -127,6 +128,10 @@ async function runAiTurn(
     if (runError) throw runError;
   } catch (err) {
     Sentry.captureException(err, { extra: { room_id: roomId, run_id: runId } });
+    // Also to the runtime logs, so a failed turn is visible in Vercel without Sentry.
+    console.error(
+      `[ai] run failed room=${roomId} run=${runId} code=${errorCodeOf(err)}: ${errorMessageOf(err)}`,
+    );
 
     const failureContent =
       accumulatedText.trim().length > 0
