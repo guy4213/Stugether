@@ -3,7 +3,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getRoom, listRoomMembers } from "@/lib/repositories/rooms";
 import { listRoomMessages, type Message } from "@/lib/repositories/messages";
 import { listRoomExercises } from "@/lib/repositories/exercises";
-import type { GeminiTurn } from "./gemini";
+import { downloadRoomFileBase64 } from "@/lib/storage/server";
+import * as Sentry from "@sentry/nextjs";
+import type { GeminiInlineFile, GeminiTurn } from "./gemini";
 
 // -----------------------------------------------------------------------------
 // Builds the Gemini prompt for a room: system prompt (rendered from
@@ -96,13 +98,35 @@ export async function buildRoomAiContext(roomId: string): Promise<RoomAiContext>
   const nameByUserId = new Map(allMembers.map((m) => [m.user_id, m.profile?.full_name ?? "משתתף"]));
 
   // The exercise on the room's board (Change Request 30.10.2026): the newest
-  // one, as text. A file-only exercise is named, not read.
+  // one. Its text goes into the system prompt; its file (image / PDF) is
+  // downloaded and sent to Gemini inline, so the AI reads the exercise itself
+  // and not only its name. If the download fails the AI is told the file is
+  // unavailable and asks the students to type the question.
   const exercise = exercises.at(-1);
+  let exerciseFile: GeminiInlineFile | null = null;
+  if (exercise?.file_path && exercise.file_type) {
+    try {
+      exerciseFile = {
+        mimeType: exercise.file_type,
+        data: await downloadRoomFileBase64(exercise.file_path),
+      };
+    } catch (err) {
+      Sentry.captureException(err, { extra: { room_id: roomId, exercise_id: exercise.id } });
+    }
+  }
+
+  const exerciseParts: string[] = [];
+  if (exercise?.content) exerciseParts.push(exercise.content.slice(0, MAX_EXERCISE_CHARS));
+  if (exercise?.file_path) {
+    exerciseParts.push(
+      exerciseFile
+        ? `(הקובץ "${exercise.file_name ?? "קובץ"}" מצורף לשיחה — זה התרגיל. קרא אותו והתייחס לתוכן שלו.)`
+        : `(קובץ מצורף: ${exercise.file_name ?? "קובץ"}. התוכן אינו זמין לך כרגע — בקשו מהם לכתוב את השאלה.)`,
+    );
+  }
   const exerciseNote = exercise
     ? `\n\nהתרגיל שמוצג כרגע בחדר — "${exercise.title}":\n` +
-      (exercise.content
-        ? exercise.content.slice(0, MAX_EXERCISE_CHARS)
-        : `(קובץ מצורף: ${exercise.file_name ?? "קובץ"}. התוכן אינו זמין לך — בקשו מהם לכתוב את השאלה.)`) +
+      exerciseParts.join("\n") +
       "\nזכור: מנחים ומסבירים, לא מוסרים פתרון מלא למטלה מוערכת."
     : "";
 
@@ -146,6 +170,15 @@ export async function buildRoomAiContext(roomId: string): Promise<RoomAiContext>
   }
 
   const turns: GeminiTurn[] = [{ role: "system", text: systemPrompt }];
+  // The exercise file opens the conversation as its own user turn, before
+  // the chat history, so every question in the room is read against it.
+  if (exerciseFile && exercise) {
+    turns.push({
+      role: "user",
+      text: `[מערכת]: זה קובץ התרגיל "${exercise.title}" שמוצג בחדר.`,
+      files: [exerciseFile],
+    });
+  }
   for (const message of kept.slice().reverse()) {
     turns.push({
       role: message.sender_type === "ai" ? "model" : "user",

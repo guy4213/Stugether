@@ -24,6 +24,13 @@ export type GeminiRole = "system" | "user" | "model";
 export interface GeminiTurn {
   role: GeminiRole;
   text: string;
+  // Files sent inline with this turn (images / PDF), base64-encoded.
+  files?: GeminiInlineFile[];
+}
+
+export interface GeminiInlineFile {
+  mimeType: string;
+  data: string;
 }
 
 export interface GeminiStreamResult {
@@ -72,7 +79,13 @@ export async function streamGeminiCompletion(
 
   const contents = turns
     .filter((t) => t.role === "user" || t.role === "model")
-    .map((t) => ({ role: t.role, parts: [{ text: t.text }] }));
+    .map((t) => ({
+      role: t.role,
+      parts: [
+        ...(t.files ?? []).map((f) => ({ inlineData: { mimeType: f.mimeType, data: f.data } })),
+        { text: t.text },
+      ],
+    }));
 
   const ai = getClient();
   const stream = await ai.models.generateContentStream({

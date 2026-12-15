@@ -21,3 +21,12 @@ export async function removeRoomFiles(roomId: string, paths: string[]): Promise<
     Sentry.captureException(err, { extra: { room_id: roomId, files: own.length } });
   }
 }
+
+// An exercise file for the AI (lib/ai/context.ts), base64 so it can be sent
+// inline to Gemini. Room files are capped at 10 MB (MAX_ROOM_FILE_BYTES), so
+// the base64 payload stays under Gemini's 20 MB inline request limit.
+export async function downloadRoomFileBase64(path: string): Promise<string> {
+  const { data, error } = await createAdminClient().storage.from(ROOM_FILES_BUCKET).download(path);
+  if (error) throw error;
+  return Buffer.from(await data.arrayBuffer()).toString("base64");
+}
