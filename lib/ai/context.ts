@@ -31,6 +31,11 @@ const DEFAULT_MAX_INPUT_TOKENS = 8000; // AI_MAX_INPUT_TOKENS
 const CHARS_PER_TOKEN = 4; // simple chars/4 heuristic (TECHNICAL_SPEC §6.5)
 const MAX_EXERCISE_CHARS = 6000; // ~1500 tokens of the input budget
 
+// The chat renders LaTeX with KaTeX (components/rooms/ai-markdown.tsx).
+const MATH_FORMAT_NOTE =
+  "\n\nנוסחאות: כתוב ב-LaTeX. בתוך משפט: $...$. נוסחה חשובה או ארוכה: בשורה נפרדת בין $$ ל-$$. " +
+  "אל תשבור נוסחה אחת לכמה חלקים, ואל תכתוב LaTeX מחוץ לסימני $.";
+
 // Shared with the route handler (rate limits, output token cap) so env
 // parsing/defaulting lives in exactly one place.
 export function parseEnvInt(name: string, fallback: number): number {
@@ -136,7 +141,9 @@ export async function buildRoomAiContext(roomId: string): Promise<RoomAiContext>
       courseName: courseRow?.name ?? "הקורס",
       roomTopic: room.topic ?? room.name,
       participantNames: participantNames.length > 0 ? participantNames : "אין משתתפים פעילים",
-    }) + exerciseNote;
+    }) +
+    exerciseNote +
+    MATH_FORMAT_NOTE;
 
   const contextLimit = parseEnvInt("AI_CONTEXT_MESSAGES", DEFAULT_CONTEXT_MESSAGES);
   const maxInputTokens = parseEnvInt("AI_MAX_INPUT_TOKENS", DEFAULT_MAX_INPUT_TOKENS);
