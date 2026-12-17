@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,8 +11,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-// The thank-you message after an early-access signup (lib/auth/early-access.ts).
-// The text is the client's (06.12.2026). Closing it in any way calls onDone.
+// The thank-you message for an early-access signup (lib/auth/early-access.ts),
+// shown when the signup wizard is complete (components/onboarding). The text
+// is the client's (06.12.2026). Closing it in any way calls onDone.
 export function EarlyAccessThanks({ open, onDone }: { open: boolean; onDone: () => void }) {
   return (
     <Dialog
@@ -43,22 +42,5 @@ export function EarlyAccessThanks({ open, onDone }: { open: boolean; onDone: () 
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-// /onboarding?early=1 (a Google sign-up from the landing page): open on
-// arrival, and drop the flag from the URL on close so a reload doesn't show
-// it again. history.replaceState keeps the wizard as it is (no refetch).
-export function EarlyAccessThanksOnArrival() {
-  const pathname = usePathname();
-  const [open, setOpen] = useState(true);
-  return (
-    <EarlyAccessThanks
-      open={open}
-      onDone={() => {
-        setOpen(false);
-        window.history.replaceState(null, "", pathname);
-      }}
-    />
   );
 }

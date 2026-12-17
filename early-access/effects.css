@@ -50,6 +50,10 @@ details[open] p { animation: rise .35s var(--ease); }
 .cta .aura-b { --a: rgba(53,201,138,.22); }
 .cta .btn { box-shadow: 0 18px 40px -18px rgba(0,0,0,.6); }
 
+dialog { border-radius: 20px; box-shadow: 0 40px 90px -30px rgba(0,0,0,.55); border-top: 4px solid var(--turq); }
+dialog[open] { animation: rise .35s var(--ease); }
+dialog::backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+dialog input:focus { border-color: var(--turq); }
 
 /* הטיה בעקבות העכבר. הערכים מגיעים מ-effects.js */
 .tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px)); transform-style: preserve-3d; transition: transform .4s var(--ease), box-shadow .4s; }
@@ -67,3 +71,16 @@ details[open] p { animation: rise .35s var(--ease); }
 @media (prefers-reduced-motion: reduce) {
   .tilt { transform: none; }
 }
+
+/* אזור השאלות על רקע כחול כהה */
+.faq { background: linear-gradient(135deg, #1b2d4c, #1a2946 50%, #17233f); color: #fff; }
+.faq .aura { --a: rgba(34,199,232,.14); }
+.faq .aura-b { --a: rgba(53,201,138,.12); }
+.faq-inner details, .faq .title + details { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); box-shadow: 0 14px 30px -22px rgba(0,0,0,.7); }
+.faq-inner details:hover { background: rgba(255,255,255,.1); box-shadow: 0 20px 40px -22px rgba(0,0,0,.8); }
+.faq details p { color: #cdd8ee; }
+
+/* תיבת אישור תנאי שימוש בשני הטפסים */
+.consent { display: flex !important; align-items: center; gap: 10px; font-size: .92rem; font-weight: 500; line-height: 1.4; cursor: pointer; }
+.consent input { flex: none; width: 20px; height: 20px; margin: 0; padding: 0; cursor: pointer; accent-color: var(--turq); }
+.consent span { text-align: right; }

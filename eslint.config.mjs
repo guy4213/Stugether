@@ -25,7 +25,8 @@ const eslintConfig = defineConfig([
     },
   },
   prettier,
-  // early-access/: the static early-access landing page (its own Vercel project).
+  // early-access/ and early-access-stats/: the static early-access landing page
+  // and its stats dashboard (each its own Vercel project).
   globalIgnores([
     ".next/**",
     "out/**",
@@ -33,6 +34,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "supabase/.temp/**",
     "early-access/**",
+    "early-access-stats/**",
   ]),
 ]);
 

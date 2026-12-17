@@ -2,9 +2,13 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { isAuthError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/auth/next-path";
+import { cleanEarlyAccessContext, type EarlyAccessContext } from "@/lib/auth/early-access";
+import { logEarlyAccessEvent } from "@/lib/early-access/server";
+import { SIGNUP_CLOSED_ERROR, isSignupOpen } from "@/lib/auth/signup-gate";
 
 export type AuthResult = { ok: true } | { ok: false; error: string };
 
@@ -84,17 +88,47 @@ export async function signUp(
   email: string,
   password: string,
   fullName?: string,
+  earlyAccess?: EarlyAccessContext | null,
 ): Promise<AuthResult> {
   const supabase = await createClient();
   const origin = await getOrigin();
   const name = typeof fullName === "string" ? fullName.trim().slice(0, 120) : "";
+  // /signup?early=1: the early_access_tracking trigger records the new
+  // account from this metadata, and the outcome is logged for the stats.
+  const early = cleanEarlyAccessContext(earlyAccess);
+  const userAgent = early ? ((await headers()).get("user-agent") ?? "") : "";
+  const logOutcome = (event: "signup_ok" | "signup_error", detail: string) => {
+    if (!early) return;
+    after(() =>
+      logEarlyAccessEvent(
+        { event, detail, source: early.source, visitor: early.visitor },
+        userAgent,
+      ),
+    );
+  };
+  // Signups closed (lib/auth/signup-gate.ts): the forms aren't shown, and a
+  // direct call creates nothing either.
+  if (!isSignupOpen()) {
+    logOutcome("signup_error", "closed");
+    return { ok: false, error: SIGNUP_CLOSED_ERROR };
+  }
+  const data = {
+    ...(name ? { full_name: name } : {}),
+    ...(early
+      ? {
+          early_access: true,
+          early_access_source: early.source,
+          early_access_visitor: early.visitor,
+        }
+      : {}),
+  };
 
-  const { error } = await supabase.auth.signUp({
+  const { data: result, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       emailRedirectTo: `${origin}/auth/callback`,
-      ...(name ? { data: { full_name: name } } : {}),
+      ...(Object.keys(data).length > 0 ? { data } : {}),
     },
   });
 
@@ -104,11 +138,23 @@ export async function signUp(
     // account, so returning ok:true here matches what actually happens and
     // gives a real and a fake signup attempt an identical response.
     if (isAuthError(error) && EMAIL_ENUMERATION_CODES.has(error.code ?? "")) {
+      logOutcome("signup_ok", "existing_account");
       return { ok: true };
     }
+    logOutcome("signup_error", (isAuthError(error) && error.code) || "unknown");
     return { ok: false, error: mapAuthError(error) };
   }
 
+  // With email confirmation on, an existing email comes back as a user with
+  // no identities (and no error) — the same enumeration protection.
+  logOutcome(
+    "signup_ok",
+    result.user?.identities?.length === 0
+      ? "existing_account"
+      : result.session
+        ? "session"
+        : "confirm_email",
+  );
   return { ok: true };
 }
 

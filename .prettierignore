@@ -9,3 +9,6 @@ docs/*.html
 
 # Early-access landing page: a static site, deployed as its own Vercel project
 early-access
+
+# Early-access stats dashboard: a static site, deployed as its own Vercel project
+early-access-stats
