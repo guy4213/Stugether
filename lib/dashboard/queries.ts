@@ -14,7 +14,7 @@ import { listUpcomingSessions } from "@/lib/repositories/sessions";
 import { summarizeTopics, type TopicWithState } from "@/lib/courses/topic-state";
 import { dashboardRoom, type RoomPerson } from "@/lib/dashboard/room-row";
 import { computeMatchPercent } from "@/lib/matching/score";
-import { isOnline } from "@/lib/ui/people";
+import { isInRoom, isOnline } from "@/lib/ui/people";
 import { yearLabel } from "@/lib/ui/labels";
 import { isRoomLive } from "@/lib/stats/live";
 import { timed } from "@/lib/perf/timing";
@@ -367,7 +367,7 @@ async function loadDashboardData(userId: string) {
       ...(membersByRoom.get(m.room_id) ?? []),
       { id: m.user_id, name: m.full_name, avatarPath: m.avatar_url },
     ]);
-    if (m.user_id !== userId && isOnline(m.last_seen_at, now)) {
+    if (m.user_id !== userId && isInRoom(m.last_in_room_at, now)) {
       onlineOthersByRoom.set(m.room_id, (onlineOthersByRoom.get(m.room_id) ?? 0) + 1);
     }
   }

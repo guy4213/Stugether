@@ -16,6 +16,8 @@ import { ExercisePanel } from "@/components/rooms/exercise-panel";
 import { CallPanel, type RoomLayout, type ScreenSharer } from "@/components/rooms/call-panel";
 import { useRoomChannel } from "@/hooks/useRoomChannel";
 import { useRoomCall } from "@/hooks/useRoomCall";
+import { useRoomPresence } from "@/hooks/useRoomPresence";
+import { loadRecentMessages } from "@/lib/rooms/actions";
 import { useWhiteboard } from "@/hooks/useWhiteboard";
 import type { Message } from "@/lib/repositories/messages";
 import type { RoomExercise } from "@/lib/repositories/exercises";
@@ -101,13 +103,19 @@ export function RoomScreen({ data, currentUserId }: { data: RoomPageData; curren
     onExerciseInsert: (row) => addExercise(row as unknown as RoomExercise, false),
     onCallSignal: (p) => callSignal.current(p),
     onWhiteboard: (p) => whiteboardSignal.current(p),
-    // The owner left and the room was deleted: nothing left to show here.
+    onReconnect: () => {
+      void loadRecentMessages(room.id).then((recent) =>
+        setMessages((prev) => recent.reduce(upsertMessage, prev)),
+      );
+    },
+    // The room was deleted: nothing left to show here.
     onRoomDeleted: () => {
-      toast.error("החדר נמחק כי יוצר/ת החדר עזב/ה");
+      toast.error("החדר נמחק על ידי מנהל/ת החדר");
       router.replace("/dashboard");
       router.refresh();
     },
   });
+  useRoomPresence(room.id, isMember);
   const onlineUserIds = channel.onlineUserIds;
   const online = useMemo(() => new Set(onlineUserIds), [onlineUserIds]);
   const ready = channel.status === "subscribed";

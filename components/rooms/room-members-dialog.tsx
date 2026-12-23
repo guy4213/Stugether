@@ -27,10 +27,13 @@ import { NoPeopleFound, PeopleSearchInput } from "@/components/ui/people-search-
 import { shortDateHe } from "@/lib/ui/format";
 import type { RoomPageData } from "@/lib/rooms/queries";
 
-// The owner leaving deletes the room and everything in it, for everyone
-// (20261112000003_owner_leave_deletes_room.sql).
-export const LEAVE_CONFIRM_OWNER =
-  "את/ה יוצר/ת החדר. עזיבה תמחק את החדר ואת כל התוכן שלו (הודעות, תרגילים, מפגשים) לכל המשתתפים. אי אפשר לבטל.";
+// The owner leaving hands the room over; only the last one out deletes it
+// (20261224000001_room_owner_handoff_presence.sql).
+export function ownerLeaveConfirm(activeMembers: number): string {
+  return activeMembers > 1
+    ? "לעזוב את החדר? הניהול יעבור למשתתף/ת הוותיק/ה בחדר, והחדר יישאר. לא תהיה לך גישה להיסטוריה שלו."
+    : "את/ה לבד בחדר. עזיבה תמחק אותו ואת כל התוכן שלו (הודעות, תרגילים, מפגשים). אי אפשר לבטל.";
+}
 
 // "משתתפים" panel of a room (SPEC §4.5-4.6): who is in, who is connected, the
 // pending invitations, inviting 1-3 classmates of the course. Everyone can
@@ -138,7 +141,7 @@ export function RoomMembersDialog({
                     {online.has(m.user_id) ? "מחובר/ת עכשיו" : "לא מחובר/ת"}
                   </span>
                 </div>
-                {m.role === "owner" && <Pill tone="blue">יוצר/ת החדר</Pill>}
+                {m.role === "owner" && <Pill tone="blue">מנהל/ת החדר</Pill>}
                 {isOwner && !isMe && isActive && (
                   <Button
                     variant="ghost"
@@ -262,7 +265,7 @@ export function RoomMembersDialog({
               disabled={pending}
               onClick={() => {
                 const message = isOwner
-                  ? LEAVE_CONFIRM_OWNER
+                  ? ownerLeaveConfirm(data.members.filter((m) => !m.left_at).length)
                   : "לעזוב את החדר? לא תהיה לך גישה להיסטוריה שלו.";
                 if (confirm(message)) {
                   run(() => leaveRoomAction(room.id));

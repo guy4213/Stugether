@@ -1,7 +1,7 @@
 // A room counts as "LIVE" while its last message is fresh, or while one of
-// its members (other than the viewer) is online — so a room opened a while
+// its members (other than the viewer) is inside it — so a room opened a while
 // ago with nobody typing yet still shows under "פעילים עכשיו" (client QA
-// 12.11.2026, migration 20261112000001).
+// 12.11.2026; in-room presence since migration 20261224000001).
 const LIVE_WINDOW_MS = 30 * 60 * 1000;
 
 export function isRoomLive(

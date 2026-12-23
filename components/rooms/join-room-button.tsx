@@ -60,7 +60,7 @@ export function JoinRoomButton({
           if (!result.ok) toast.error(result.error);
           else if (result.requested) {
             setRequested(true);
-            toast.success("החדר באמצע מפגש — הבקשה נשלחה ליוצר/ת החדר לאישור");
+            toast.success("החדר באמצע מפגש — הבקשה נשלחה למנהל/ת החדר לאישור");
           }
         })
       }

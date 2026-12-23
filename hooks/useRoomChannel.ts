@@ -8,6 +8,13 @@ import { createClient } from "@/lib/supabase/client";
 // (useConversationChannel) and the per-user notification stream.
 // Swapping postgres_changes for broadcast later changes this file only.
 
+// A private channel that joins before the session is loaded is rejected by the
+// server, which answers only after several seconds and holds back every other
+// join on the socket meanwhile. So: token first, then subscribe.
+function withRealtimeAuth(supabase: ReturnType<typeof createClient>, subscribe: () => void) {
+  void supabase.realtime.setAuth().finally(subscribe);
+}
+
 type RoomMessageRow = Record<string, unknown> & { id: string; room_id: string };
 
 // Peer-to-peer events between the members on the room's private channel
@@ -27,9 +34,10 @@ type Handlers = {
   onExerciseInsert?: (row: RoomMessageRow) => void;
   onCallSignal?: (payload: Record<string, unknown>) => void;
   onWhiteboard?: (payload: Record<string, unknown>) => void;
-  // leave_room broadcasts { room_id } when the owner left and the room was
-  // deleted (20261112000003_owner_leave_deletes_room.sql).
+  // delete_room / leave_room broadcast { room_id } when the room was deleted.
   onRoomDeleted?: () => void;
+  // The channel came back after a drop: fetch what was missed meanwhile.
+  onReconnect?: () => void;
 };
 
 export type ChannelStatus = "connecting" | "subscribed" | "error" | "closed";
@@ -47,15 +55,26 @@ export function useRoomChannel(
   const [onlineUserIds, setOnlineUserIds] = useState<string[]>([]);
   const handlersRef = useRef(handlers);
   const channelRef = useRef<RealtimeChannel | null>(null);
+  const droppedRef = useRef(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     handlersRef.current = handlers;
   });
 
+  // A channel that errors, times out or closes is rebuilt with backoff (1s →
+  // 30s), like useUserNotifications below.
   useEffect(() => {
     if (!enabled) return;
     const supabase = createClient();
     const filter = `room_id=eq.${roomId}`;
+    let disposed = false;
+    let retryTimer: number | null = null;
+    const { data: auth } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "TOKEN_REFRESHED" && session) {
+        void supabase.realtime.setAuth(session.access_token);
+      }
+    });
 
     const channel: RealtimeChannel = supabase.channel(`room:${roomId}`, {
       config: { private: true, presence: { key: presenceKey ?? "" } },
@@ -93,20 +112,42 @@ export function useRoomChannel(
       })
       .on("presence", { event: "sync" }, () => {
         setOnlineUserIds(Object.keys(channel.presenceState()).filter(Boolean));
-      })
-      .subscribe((s) => {
+      });
+    withRealtimeAuth(supabase, () => {
+      if (disposed) return;
+      channel.subscribe((s) => {
+        if (disposed) return;
         if (s === "SUBSCRIBED") {
           setStatus("subscribed");
           if (presenceKey) void channel.track({ online_at: new Date().toISOString() });
-        } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") setStatus("error");
-        else if (s === "CLOSED") setStatus("closed");
+          if (retryTimer !== null) window.clearTimeout(retryTimer);
+          retryTimer = null;
+          if (droppedRef.current) {
+            droppedRef.current = false;
+            handlersRef.current.onReconnect?.();
+          }
+          return;
+        }
+        droppedRef.current = true;
+        setStatus(s === "CLOSED" ? "closed" : "error");
+        if (retryTimer !== null) return;
+        const delay = Math.min(30_000, 1000 * 2 ** Math.min(attempt, 5));
+        retryTimer = window.setTimeout(() => {
+          disposed = true;
+          // supabase.channel() hands back the old channel until it is removed.
+          void supabase.removeChannel(channel).finally(() => setAttempt((a) => a + 1));
+        }, delay);
       });
+    });
 
     return () => {
+      disposed = true;
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      auth.subscription.unsubscribe();
       channelRef.current = null;
       supabase.removeChannel(channel);
     };
-  }, [roomId, presenceKey, enabled]);
+  }, [roomId, presenceKey, enabled, attempt]);
 
   // Fire-and-forget; dropped while the channel isn't subscribed yet.
   const broadcast = useCallback((event: RoomBroadcastEvent, payload: Record<string, unknown>) => {
@@ -147,6 +188,7 @@ export function useConversationChannel(
   useEffect(() => {
     if (!enabled) return;
     const supabase = createClient();
+    let disposed = false;
     const filter = `conversation_id=eq.${conversationId}`;
     const channel: RealtimeChannel = supabase.channel(`dm:${conversationId}`, {
       config: { private: true },
@@ -172,14 +214,18 @@ export function useConversationChannel(
         if (typeof p?.user_id === "string" && typeof p.last_read_at === "string") {
           handlersRef.current.onRead?.(p.user_id, p.last_read_at);
         }
-      })
-      .subscribe((s) => {
+      });
+    withRealtimeAuth(supabase, () => {
+      if (disposed) return;
+      channel.subscribe((s) => {
         if (s === "SUBSCRIBED") setStatus("subscribed");
         else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") setStatus("error");
         else if (s === "CLOSED") setStatus("closed");
       });
+    });
 
     return () => {
+      disposed = true;
       supabase.removeChannel(channel);
     };
   }, [conversationId, enabled]);
@@ -237,18 +283,19 @@ export function useUserNotifications(
     const channel: RealtimeChannel = supabase.channel(`user:${userId}`, {
       config: { private: true },
     });
-    channel
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload) => handlerRef.current(payload.new as NotificationRow),
-      )
-      .subscribe((status) => {
+    channel.on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "notifications",
+        filter: `user_id=eq.${userId}`,
+      },
+      (payload) => handlerRef.current(payload.new as NotificationRow),
+    );
+    withRealtimeAuth(supabase, () => {
+      if (disposed) return;
+      channel.subscribe((status) => {
         if (disposed) return;
         if (status === "SUBSCRIBED") {
           if (attempt > 0) reconnectRef.current?.();
@@ -260,6 +307,7 @@ export function useUserNotifications(
           retryTimer = window.setTimeout(() => setAttempt((a) => a + 1), delay);
         }
       });
+    });
     return () => {
       disposed = true;
       if (retryTimer !== null) window.clearTimeout(retryTimer);
