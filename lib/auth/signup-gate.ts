@@ -5,9 +5,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // Signups are closed until the terms, privacy policy and accessibility
 // statement written by the lawyer are published (Change Request 07.12.2026,
 // SPEC §4.1). No new account is created while closed; existing accounts sign
-// in as usual. Set SIGNUP_OPEN=1 (and redeploy) to open them.
+// in as usual. Open by default (23.12.2026, testers): SIGNUP_OPEN=0 in Vercel
+// (and a redeploy) closes them again.
 export function isSignupOpen(): boolean {
-  return process.env.SIGNUP_OPEN === "1";
+  return process.env.SIGNUP_OPEN !== "0";
 }
 
 export const SIGNUP_CLOSED_ERROR = "ההרשמה עדיין לא נפתחה. היא תיפתח בימים הקרובים.";
