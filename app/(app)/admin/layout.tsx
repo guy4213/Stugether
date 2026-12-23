@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import { ShieldCheckIcon } from "lucide-react";
 import { AdminTabs } from "@/components/admin/admin-tabs";
-import { requireSuperAdmin } from "@/lib/admin/queries";
+import { getOpenReportCount, requireSuperAdmin } from "@/lib/admin/queries";
 
 // Super Admin area (SPEC §4.9). Anyone else gets a plain 404 — the panel's
 // existence is not advertised. RLS still gates every read and write.
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireSuperAdmin();
   if (!admin) notFound();
+  const openReports = await getOpenReportCount().catch(() => 0);
 
   return (
     <main
@@ -19,9 +20,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <ShieldCheckIcon className="size-8 text-primary" aria-hidden />
           ניהול המערכת
         </h1>
-        <p className="text-sm text-muted-foreground">מטא-נתונים בלבד — תוכן הודעות אינו גלוי</p>
+        <p className="text-sm text-muted-foreground">
+          מטא-נתונים בלבד — מתוכן ההודעות גלוי רק מה שדווח
+        </p>
       </div>
-      <AdminTabs />
+      <AdminTabs openReports={openReports} />
       {children}
     </main>
   );

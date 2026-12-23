@@ -1,4 +1,11 @@
 import "server-only";
+import {
+  countOpenReports,
+  listAuditLog,
+  listProfileNames,
+  listReports,
+} from "@/lib/repositories/reports";
+import type { ReportStatus } from "@/lib/reports/reasons";
 import { getCachedOwnProfile } from "@/lib/app/cached";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -104,6 +111,42 @@ export async function getAdminCatalog() {
   await assertSuperAdmin();
   const supabase = await createClient();
   return listFullCatalog(supabase);
+}
+
+export async function getAdminReports(status?: ReportStatus) {
+  await assertSuperAdmin();
+  const supabase = await createClient();
+  const reports = await listReports(supabase, status);
+  const names = await listProfileNames(supabase, [
+    ...new Set(
+      reports.flatMap((r) => [r.reporter_id, r.target_user_id].filter((id): id is string => !!id)),
+    ),
+  ]);
+  return reports.map((r) => ({
+    ...r,
+    reporterName: names.get(r.reporter_id ?? "")?.name ?? "משתמש שנמחק",
+    targetName: names.get(r.target_user_id ?? "")?.name ?? null,
+    targetActive: names.get(r.target_user_id ?? "")?.isActive ?? null,
+  }));
+}
+
+export async function getOpenReportCount(): Promise<number> {
+  await assertSuperAdmin();
+  return countOpenReports(await createClient());
+}
+
+export async function getAdminAuditLog() {
+  await assertSuperAdmin();
+  const supabase = await createClient();
+  const rows = await listAuditLog(supabase);
+  const names = await listProfileNames(supabase, [
+    ...new Set(rows.flatMap((r) => [r.actor_id, r.target_id].filter((id): id is string => !!id))),
+  ]);
+  return rows.map((r) => ({
+    ...r,
+    actorName: names.get(r.actor_id ?? "")?.name ?? "מערכת",
+    targetName: names.get(r.target_id ?? "")?.name ?? null,
+  }));
 }
 
 export async function getAdminRooms(filters: { search?: string; status?: "active" | "closed" }) {
