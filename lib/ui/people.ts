@@ -34,6 +34,14 @@ export function isOnline(lastSeenAt: string | null | undefined, now = Date.now()
   return !!lastSeenAt && now - new Date(lastSeenAt).getTime() < ONLINE_WINDOW_MS;
 }
 
+// "Inside the room right now": the room screen reports every 45 seconds
+// (same window as list_open_rooms).
+export const IN_ROOM_WINDOW_MS = 150 * 1000;
+
+export function isInRoom(lastInRoomAt: string | null | undefined, now = Date.now()): boolean {
+  return !!lastInRoomAt && now - new Date(lastInRoomAt).getTime() < IN_ROOM_WINDOW_MS;
+}
+
 // Search text, normalised: lowercase, no niqqud, no geresh / gershayim /
 // quotes, single spaces — "ג׳ני" matches "גני", "נֹעָה" matches "נעה".
 export function normalizeSearch(text: string): string {

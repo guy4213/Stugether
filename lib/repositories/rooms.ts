@@ -156,18 +156,40 @@ export async function setRoomStatus(
 }
 
 export interface LeaveRoomResult {
-  /** The owner left: the room and all its content were deleted. */
+  /** The room and all its content were deleted. */
   roomDeleted: boolean;
   /** Storage paths ('room-files' bucket) of the deleted room's exercises. */
   filePaths: string[];
 }
 
-// Wraps leave_room(p_room_id) (20261112000003_owner_leave_deletes_room.sql).
+// Wraps leave_room(p_room_id): the owner leaving hands the room over, and it is
+// deleted only when nobody is left (20261224000001).
 export async function leaveRoom(client: SupabaseClient, roomId: string): Promise<LeaveRoomResult> {
   const { data, error } = await client.rpc("leave_room", { p_room_id: roomId });
   if (error) throw error;
   const result = (data ?? {}) as { room_deleted?: boolean; file_paths?: string[] | null };
   return { roomDeleted: result.room_deleted === true, filePaths: result.file_paths ?? [] };
+}
+
+// Wraps delete_room(p_room_id): the current owner only, for everyone.
+export async function deleteRoom(client: SupabaseClient, roomId: string): Promise<LeaveRoomResult> {
+  const { data, error } = await client.rpc("delete_room", { p_room_id: roomId });
+  if (error) throw error;
+  const result = (data ?? {}) as { file_paths?: string[] | null };
+  return { roomDeleted: true, filePaths: result.file_paths ?? [] };
+}
+
+// Wraps touch_room_presence(p_room_id, p_leaving): "I am inside this room".
+export async function touchRoomPresence(
+  client: SupabaseClient,
+  roomId: string,
+  leaving: boolean,
+): Promise<void> {
+  const { error } = await client.rpc("touch_room_presence", {
+    p_room_id: roomId,
+    p_leaving: leaving,
+  });
+  if (error) throw error;
 }
 
 // Wraps remove_room_member(p_room_id, p_user_id): owner only.
@@ -195,7 +217,7 @@ export interface OpenRoom {
   last_message_at: string | null;
   created_at: string;
   creator_avatar: string | null;
-  /** Active members seen in the last 5 minutes, the caller excluded. */
+  /** Active members inside the room right now, the caller excluded. */
   online_members: number;
 }
 
@@ -227,16 +249,17 @@ export async function listActiveMembersOfRooms(
     full_name: string;
     avatar_url: string | null;
     last_seen_at: string | null;
+    last_in_room_at: string | null;
   }[]
 > {
   if (roomIds.length === 0) return [];
   const { data, error } = await client
     .from("room_members")
-    .select("room_id, user_id")
+    .select("room_id, user_id, last_in_room_at")
     .in("room_id", roomIds)
     .is("left_at", null);
   if (error) throw error;
-  const rows = data as { room_id: string; user_id: string }[];
+  const rows = data as { room_id: string; user_id: string; last_in_room_at: string | null }[];
   const profiles = await listPublicProfiles(client, [...new Set(rows.map((r) => r.user_id))]);
   const byId = new Map(profiles.map((p) => [p.id, p]));
   return rows.map((r) => ({

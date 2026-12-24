@@ -140,6 +140,15 @@ test("join requests: decline, cancel and the 4-member cap", async (t) => {
   );
   assert.equal(await isMember(db, U.a4), false);
 
+  // A declined student waits 10 minutes before asking again (20261021000001).
+  await db.asUser(U.a4, (tx) =>
+    tx.expectError("select public.request_room_join($1)", [ROOM.r1], "REQUEST_DECLINED_RECENTLY"),
+  );
+  await db.query(
+    "update public.room_join_requests set decided_at = now() - interval '11 minutes' where id = $1",
+    [req.id],
+  );
+
   // A new request can be withdrawn; the creator's notification goes away.
   await db.asUser(U.a4, (tx) => tx.query("select public.request_room_join($1)", [ROOM.r1]), {
     commit: true,

@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import {
+  deleteRoom,
   leaveRoom,
   removeMember,
   setRoomStatus,
@@ -225,10 +226,36 @@ export async function leaveRoomAction(roomId: string): Promise<ActionResult> {
   } catch {
     return { ok: false, error: "לא ניתן לעזוב את החדר" };
   }
-  // The owner left: the room is gone (SPEC §8 #5), clean up its files too.
+  // Nobody was left: the room is gone (SPEC §8 #5), clean up its files too.
   if (result.roomDeleted) await removeRoomFiles(roomId, result.filePaths);
   revalidatePath("/", "layout");
   redirect("/dashboard");
+}
+
+// Owner only (delete_room enforces it): the room and its content, for everyone.
+export async function deleteRoomAction(roomId: string): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "יש להתחבר מחדש" };
+  const supabase = await createClient();
+  let result;
+  try {
+    result = await deleteRoom(supabase, roomId);
+  } catch {
+    return { ok: false, error: "לא ניתן למחוק את החדר" };
+  }
+  await removeRoomFiles(roomId, result.filePaths);
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
+}
+
+// The newest messages, oldest-first: what a reconnected room screen may have
+// missed while its channel was down.
+export async function loadRecentMessages(roomId: string): Promise<Message[]> {
+  const user = await getCurrentUser();
+  if (!user) return [];
+  const supabase = await createClient();
+  const rows = await listRoomMessages(supabase, roomId, { limit: 100 });
+  return [...rows].reverse();
 }
 
 // Owner only (remove_room_member enforces it).
@@ -267,7 +294,7 @@ export async function setRoomAiEnabled(roomId: string, aiEnabled: boolean): Prom
   try {
     await updateRoom(supabase, roomId, { aiEnabled });
   } catch {
-    return { ok: false, error: "רק יוצר/ת החדר יכול/ה לשנות את ההגדרה" };
+    return { ok: false, error: "רק מנהל/ת החדר יכול/ה לשנות את ההגדרה" };
   }
   revalidatePath(`/rooms/${roomId}`);
   return { ok: true };
@@ -295,7 +322,7 @@ export async function updateRoomDetailsAction(
     await updateRoom(supabase, roomId, parsed.data);
   } catch (err) {
     if (errorCode(err).includes("ROOM_NOT_ACTIVE")) return { ok: false, error: "החדר סגור" };
-    return { ok: false, error: "רק יוצר/ת החדר יכול/ה לשנות את ההגדרות" };
+    return { ok: false, error: "רק מנהל/ת החדר יכול/ה לשנות את ההגדרות" };
   }
   revalidatePath(`/rooms/${roomId}`);
   revalidatePath("/rooms");

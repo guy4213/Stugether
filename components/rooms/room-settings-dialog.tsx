@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { LogOutIcon, SettingsIcon, UsersIcon } from "lucide-react";
+import { DownloadIcon, LogOutIcon, SettingsIcon, Trash2Icon, UsersIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,8 +16,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { LEAVE_CONFIRM_OWNER } from "@/components/rooms/room-members-dialog";
+import { ownerLeaveConfirm } from "@/components/rooms/room-members-dialog";
 import {
+  deleteRoomAction,
   leaveRoomAction,
   setRoomAiEnabled,
   setRoomStatusAction,
@@ -26,11 +27,14 @@ import {
 import type { RoomPageData } from "@/lib/rooms/queries";
 
 const LEAVE_CONFIRM_MEMBER = "לעזוב את החדר? לא תהיה לך גישה להיסטוריה שלו.";
+const DELETE_CONFIRM =
+  "למחוק את החדר לצמיתות? ההודעות, התרגילים והמפגשים יימחקו לכל המשתתפים. אי אפשר לשחזר.";
 
 // ⚙ "הגדרות החדר" in the room header (client QA 12.11.2026). The settings used
 // to hide inside the members dialog, reachable only through "הזמנת חברים" —
 // gone once the room was full. Owner of an active room: name, topic, open to
-// classmates, the AI tutor, closing. Everyone: participants, leaving.
+// classmates, the AI tutor, closing. Owner in any status: deleting. Everyone:
+// participants, downloading the conversation, leaving.
 export function RoomSettingsDialog({
   data,
   onOpenMembers,
@@ -87,9 +91,9 @@ export function RoomSettingsDialog({
           <DialogTitle className="text-lg font-bold">הגדרות החדר</DialogTitle>
           <DialogDescription>
             {canEdit
-              ? "רק יוצר/ת החדר יכול/ה לשנות את ההגדרות."
+              ? "רק מנהל/ת החדר יכול/ה לשנות את ההגדרות."
               : isActive
-                ? "את ההגדרות משנה יוצר/ת החדר."
+                ? "את ההגדרות משנה מנהל/ת החדר."
                 : "החדר סגור — ניתן לקרוא בלבד."}
           </DialogDescription>
         </DialogHeader>
@@ -204,6 +208,14 @@ export function RoomSettingsDialog({
             <UsersIcon aria-hidden />
             משתתפים והזמנות
           </Button>
+          {isMember && (
+            <Button variant="quiet" className="justify-start" asChild>
+              <a href={`/api/rooms/${room.id}/export`} download>
+                <DownloadIcon aria-hidden />
+                הורדת השיחה
+              </a>
+            </Button>
+          )}
           {canEdit && (
             <Button
               variant="quiet"
@@ -212,7 +224,7 @@ export function RoomSettingsDialog({
               onClick={() => {
                 if (
                   confirm(
-                    "לסגור את החדר? חדר סגור נשאר לקריאה בלבד ולא נפתח מחדש. (כדי למחוק אותו לגמרי — עזבו אותו.)",
+                    "לסגור את החדר? חדר סגור נשאר לקריאה בלבד ולא נפתח מחדש. (למחיקה מלאה יש כפתור „מחיקת החדר”.)",
                   )
                 ) {
                   run(() => setRoomStatusAction(room.id, "closed"), "החדר נסגר");
@@ -228,12 +240,27 @@ export function RoomSettingsDialog({
               className="justify-start text-destructive"
               disabled={pending}
               onClick={() => {
-                if (!confirm(isOwner ? LEAVE_CONFIRM_OWNER : LEAVE_CONFIRM_MEMBER)) return;
+                const activeMembers = data.members.filter((m) => !m.left_at).length;
+                if (!confirm(isOwner ? ownerLeaveConfirm(activeMembers) : LEAVE_CONFIRM_MEMBER))
+                  return;
                 run(() => leaveRoomAction(room.id));
               }}
             >
               <LogOutIcon aria-hidden />
-              {isOwner ? "עזיבה ומחיקת החדר" : "עזיבת החדר"}
+              עזיבת החדר
+            </Button>
+          )}
+          {isOwner && (
+            <Button
+              variant="ghost"
+              className="justify-start text-destructive"
+              disabled={pending}
+              onClick={() => {
+                if (confirm(DELETE_CONFIRM)) run(() => deleteRoomAction(room.id));
+              }}
+            >
+              <Trash2Icon aria-hidden />
+              מחיקת החדר
             </Button>
           )}
         </section>

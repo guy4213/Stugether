@@ -15,7 +15,7 @@ import {
 } from "@/lib/repositories/sessions";
 import { listPendingJoinRequests } from "@/lib/repositories/join-requests";
 import { isRoomLive } from "@/lib/stats/live";
-import { isOnline } from "@/lib/ui/people";
+import { isInRoom } from "@/lib/ui/people";
 
 const MAX_MEMBERS = 4;
 /** A session this close counts as "starting" on the card (Figma "מתחיל ב-18:00"). */
@@ -40,7 +40,7 @@ export interface RoomsInputs {
     user_id: string;
     full_name: string;
     avatar_url: string | null;
-    last_seen_at?: string | null;
+    last_in_room_at?: string | null;
   }[];
   sessions: UpcomingSessionDetail[];
   requestedRoomIds: string[];
@@ -84,7 +84,7 @@ export async function getRoomsPageData(userId: string, filters: RoomsFilters) {
 /**
  * The card's state, in the Figma's words:
  *  live     "פעיל"             — a message in the last 30 minutes, or a member
- *                                (not me) online now
+ *                                (not me) inside it now
  *  full     "החדר מלא"         — 4 members and I am not one of them
  *  upcoming "מתחיל ב-HH:MM"    — my room's next session is within a day
  *  waiting  "לומד/ת לבד"       — only the creator is in (solo study is fine)
@@ -112,7 +112,7 @@ function shapeRooms(inputs: RoomsInputs, filters: RoomsFilters) {
     }));
     const s = nextSession.get(r.id);
     const onlineOthers = (membersByRoom.get(r.id) ?? []).filter(
-      (m) => m.user_id !== inputs.userId && isOnline(m.last_seen_at, now),
+      (m) => m.user_id !== inputs.userId && isInRoom(m.last_in_room_at, now),
     ).length;
     return {
       id: r.id,

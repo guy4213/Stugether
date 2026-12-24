@@ -15,7 +15,7 @@ import {
 import { toast } from "sonner";
 import { cn } from "cn";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { LEAVE_CONFIRM_OWNER, RoomMembersDialog } from "@/components/rooms/room-members-dialog";
+import { ownerLeaveConfirm, RoomMembersDialog } from "@/components/rooms/room-members-dialog";
 import type { MediaState, RemotePeer } from "@/hooks/useRoomCall";
 import { leaveRoomAction } from "@/lib/rooms/actions";
 import type { RoomMember } from "@/lib/repositories/rooms";
@@ -154,7 +154,8 @@ export function CallPanel({
   }, [call.error]);
 
   function leave() {
-    if (!confirm(data.isOwner ? LEAVE_CONFIRM_OWNER : LEAVE_CONFIRM_MEMBER)) return;
+    const activeMembers = data.members.filter((m) => !m.left_at).length;
+    if (!confirm(data.isOwner ? ownerLeaveConfirm(activeMembers) : LEAVE_CONFIRM_MEMBER)) return;
     startLeaving(async () => {
       const result = await leaveRoomAction(data.room.id);
       if (result && !result.ok) toast.error(result.error ?? "לא ניתן לעזוב את החדר");
