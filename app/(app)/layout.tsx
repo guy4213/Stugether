@@ -13,7 +13,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const { needsOnboarding, ...shell } = await getShellData(user.id);
+  const { needsOnboarding, deletionPending, ...shell } = await getShellData(user.id);
+  if (deletionPending) redirect("/account-deletion");
   if (needsOnboarding) redirect("/onboarding");
 
   return (

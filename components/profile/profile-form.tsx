@@ -32,6 +32,7 @@ import {
 } from "@/lib/constants/profile-options";
 import { cn } from "cn";
 import { FormError } from "@/components/ui/form-error";
+import { PrivacyNotice } from "@/components/legal/privacy-notice";
 import type { Institution, Faculty, Department } from "@/lib/repositories/catalog";
 import type { Profile } from "@/lib/repositories/profiles";
 
@@ -193,6 +194,29 @@ export function ProfileForm({
             />
           </span>
           <p className="text-xs text-muted-foreground">לא ניתן לשנות את כתובת האימייל</p>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="pf-phone" className="text-sm font-semibold">
+            טלפון
+          </Label>
+          <Input
+            id="pf-phone"
+            name="phone"
+            type="tel"
+            dir="ltr"
+            autoComplete="tel"
+            defaultValue={profile.phone ?? ""}
+            maxLength={40}
+            aria-describedby="pf-phone-hint"
+            className="h-[50px] w-full rounded-[14px] border-[1.5px] border-border bg-white px-4 text-right text-[15px] text-foreground shadow-none"
+          />
+          <p id="pf-phone-hint" className="text-xs text-muted-foreground">
+            גלוי רק לך ולצוות האתר
+          </p>
+          {state.fieldErrors?.phone?.[0] && (
+            <p className="text-xs text-destructive">{state.fieldErrors.phone[0]}</p>
+          )}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -411,9 +435,15 @@ export function ProfileForm({
           maxLength={BIO_MAX_LENGTH}
           rows={3}
           placeholder="ספר/י קצת על עצמך..."
+          aria-describedby="bio-hint"
           className="min-h-24 resize-y rounded-[14px] border-[1.5px] border-border bg-white px-4 py-3.5 text-[15px] leading-normal shadow-none"
         />
+        <p id="bio-hint" className="text-xs text-muted-foreground">
+          גלוי רק לך ולצוות האתר
+        </p>
       </div>
+
+      <PrivacyNotice context="profile" />
 
       <FormError
         id="profile-error"

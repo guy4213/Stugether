@@ -28,6 +28,8 @@ import { FriendsCard } from "@/components/friends/friends-card";
 import { MATCH_GRADIENT, matchLevel } from "@/lib/ui/tones";
 import { getBlockStateWith } from "@/lib/blocks/queries";
 import { BlockButton } from "@/components/blocks/block-button";
+import { ReportDialog } from "@/components/reports/report-dialog";
+import { Button } from "@/components/ui/button";
 
 // A student's profile as seen by another student: academic details, hobbies,
 // shared courses and why the two of them match.
@@ -213,6 +215,11 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
               מופיעים זה לזה ברשימות.
             </p>
             <BlockButton studentId={student.id} studentName={student.full_name} blocked />
+            <ReportDialog
+              targetType="user"
+              targetId={student.id}
+              trigger={<Button variant="quiet">דיווח</Button>}
+            />
           </div>
         ) : (
           <>
@@ -229,6 +236,11 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
                 studentName={student.full_name}
                 blocked={false}
                 className="ms-auto"
+              />
+              <ReportDialog
+                targetType="user"
+                targetId={student.id}
+                trigger={<Button variant="quiet">דיווח</Button>}
               />
             </div>
 

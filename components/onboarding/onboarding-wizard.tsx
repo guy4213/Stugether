@@ -75,10 +75,13 @@ interface Answers {
   hobbies: string[];
   studyTimes: StudyTime[];
   learningStyles: LearningStyle[];
+  phone: string;
+  marketing: boolean;
 }
 
+// v2: phone joined the first step, so an older draft starts over.
 interface Draft {
-  v: 1;
+  v: 2;
   step: StepId;
   answers: Answers;
   faculties: Faculty[];
@@ -94,7 +97,7 @@ function readDraft(userId: string, institutionIds: string[]): Draft | null {
   try {
     const raw = sessionStorage.getItem(draftKey(userId));
     const draft = raw ? (JSON.parse(raw) as Draft) : null;
-    if (draft?.v !== 1 || !FLOW.includes(draft.step) || draft.step === "done") return null;
+    if (draft?.v !== 2 || !FLOW.includes(draft.step) || draft.step === "done") return null;
     // An institution that is gone since: start over.
     const inst = draft.answers.institutionId;
     if (inst && !institutionIds.includes(inst)) return null;
@@ -142,6 +145,8 @@ export function OnboardingWizard({
       hobbies: [],
       studyTimes: [],
       learningStyles: [],
+      phone: "",
+      marketing: false,
     },
   );
   const [faculties, setFaculties] = useState<Faculty[]>(draft?.faculties ?? []);
@@ -161,7 +166,7 @@ export function OnboardingWizard({
         return;
       }
       const next: Draft = {
-        v: 1,
+        v: 2,
         step,
         answers,
         faculties,
@@ -307,6 +312,8 @@ export function OnboardingWizard({
           <NameStep
             value={answers.fullName}
             onChange={(fullName) => patch({ fullName })}
+            phone={answers.phone}
+            onPhoneChange={(phone) => patch({ phone })}
             onContinue={() => {
               patch({ fullName: answers.fullName.trim() });
               if (onlyInstitution) void chooseInstitution(onlyInstitution.id);
@@ -413,6 +420,8 @@ export function OnboardingWizard({
             fullName={answers.fullName}
             avatarPath={data.avatarPath}
             onFinish={finish}
+            marketing={answers.marketing}
+            onMarketingChange={(marketing) => patch({ marketing })}
             pending={isFinishing}
           />
         );

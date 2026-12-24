@@ -1,5 +1,6 @@
 import { cn } from "cn";
-import { RotateCcwIcon, SparklesIcon, Trash2Icon } from "lucide-react";
+import { FlagIcon, RotateCcwIcon, SparklesIcon, Trash2Icon } from "lucide-react";
+import { ReportDialog } from "@/components/reports/report-dialog";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { AiMarkdown } from "@/components/rooms/ai-markdown";
 import { timeHe } from "@/lib/ui/format";
@@ -128,6 +129,21 @@ export function MessageBubble({
               <Trash2Icon className="size-3" aria-hidden />
               מחיקה
             </button>
+          )}
+          {!isOwn && !isDeleted && message.status === "complete" && (
+            <ReportDialog
+              targetType="room_message"
+              targetId={message.id}
+              trigger={
+                <button
+                  type="button"
+                  className="flex min-h-6 items-center gap-1 rounded text-[11px] text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive focus-visible:opacity-100 max-sm:opacity-100 pointer-coarse:opacity-100"
+                >
+                  <FlagIcon className="size-3" aria-hidden />
+                  דיווח
+                </button>
+              }
+            />
           )}
           {isFailed && canRetry && (
             <button

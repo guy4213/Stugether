@@ -51,6 +51,8 @@ async function loadShellData(userId: string) {
     unreadMessages,
     activeRoomId: activeRoom?.id ?? null,
     isSuperAdmin: profile?.role === "super_admin" && profile.is_active,
+    // Waiting for the account to be deleted: only the restore screen.
+    deletionPending: !!profile?.deletion_requested_at,
     // A student who has not finished the signup wizard (SPEC §4.1).
     needsOnboarding: profile?.role === "student" && !profile.onboarded_at,
   };

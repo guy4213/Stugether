@@ -2,7 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { DownloadIcon, LogOutIcon, SettingsIcon, Trash2Icon, UsersIcon } from "lucide-react";
+import {
+  DownloadIcon,
+  FlagIcon,
+  LogOutIcon,
+  SettingsIcon,
+  Trash2Icon,
+  UsersIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +23,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { ReportDialog } from "@/components/reports/report-dialog";
 import { ownerLeaveConfirm } from "@/components/rooms/room-members-dialog";
 import {
   deleteRoomAction,
@@ -215,6 +223,18 @@ export function RoomSettingsDialog({
                 הורדת השיחה
               </a>
             </Button>
+          )}
+          {isMember && !isOwner && (
+            <ReportDialog
+              targetType="room"
+              targetId={room.id}
+              trigger={
+                <Button variant="quiet" className="justify-start">
+                  <FlagIcon aria-hidden />
+                  דיווח על החדר
+                </Button>
+              }
+            />
           )}
           {canEdit && (
             <Button

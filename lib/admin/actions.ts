@@ -13,6 +13,7 @@ import {
   updateInstitution,
 } from "@/lib/repositories/catalog";
 import { setRoomStatus } from "@/lib/repositories/rooms";
+import { logUserView } from "@/lib/repositories/reports";
 import {
   getAdminUserDetails,
   requireSuperAdmin,
@@ -86,6 +87,8 @@ export async function getUserDetailsAction(
   try {
     const user = await getAdminUserDetails(userId);
     if (!user) return { ok: false, error: "המשתמש/ת לא נמצא/ה או שאין הרשאה" };
+    // Opening someone's details is recorded (admin_audit_log).
+    await logUserView(await createClient(), userId);
     return { ok: true, user };
   } catch {
     return { ok: false, error: "טעינת הפרטים נכשלה" };

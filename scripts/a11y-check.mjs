@@ -31,6 +31,7 @@ const APP_PAGES = [
   "/signup",
   "/accessibility",
   "/privacy",
+  "/terms",
   "/this-page-does-not-exist",
 ];
 const STATIC_PAGES = ["/index.html", "/accessibility.html"];

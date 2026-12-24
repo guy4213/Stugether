@@ -64,6 +64,7 @@ export async function POST(request: NextRequest) {
       source: lead.source,
       visitor: lead.visitor,
       device: deviceFromUserAgent(userAgent),
+      marketing: lead.marketing,
     });
     log("lead_ok", result);
     return reply({ ok: true }, 200);

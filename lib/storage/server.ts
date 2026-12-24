@@ -22,6 +22,16 @@ export async function removeRoomFiles(roomId: string, paths: string[]): Promise<
   }
 }
 
+// A deleted account's uploaded photos ("<userId>/..." in the public avatars bucket).
+export async function removeUserAvatars(userId: string): Promise<void> {
+  const bucket = createAdminClient().storage.from("avatars");
+  const { data, error } = await bucket.list(userId, { limit: 1000 });
+  if (error) throw error;
+  if (!data.length) return;
+  const removed = await bucket.remove(data.map((file) => `${userId}/${file.name}`));
+  if (removed.error) throw removed.error;
+}
+
 // An exercise file for the AI (lib/ai/context.ts), base64 so it can be sent
 // inline to Gemini. Room files are capped at 10 MB (MAX_ROOM_FILE_BYTES), so
 // the base64 payload stays under Gemini's 20 MB inline request limit.

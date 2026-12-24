@@ -24,6 +24,8 @@ export interface Lead {
   form: (typeof LEAD_FORMS)[number] | null;
   source: string | null;
   visitor: string | null;
+  /** The separate, optional marketing box. */
+  marketing: boolean;
 }
 
 // Loose on shape, strict below: every field is optional here so that a missing
@@ -33,6 +35,7 @@ const payloadSchema = z.object({
   email: z.string().max(400).nullish(),
   phone: z.string().max(100).nullish(),
   consent: z.unknown(),
+  marketing: z.unknown(),
   form: z.string().max(20).nullish(),
   visitor: z.string().max(100).nullish(),
   source: z.string().max(100).nullish(),
@@ -49,6 +52,10 @@ export function normalizeName(value: string): string {
 
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
+}
+
+export function isValidPhone(normalized: string): boolean {
+  return PHONE.test(normalized);
 }
 
 // "050-123 4567", "(050) 1234567" and "+972 50 123 4567" are all fine.
@@ -84,6 +91,14 @@ export function parseLead(json: unknown): ParsedLead {
   const form = LEAD_FORMS.find((f) => f === p.form) ?? null;
   return {
     ok: true,
-    lead: { name, email, phone, form, source: p.source ?? null, visitor: p.visitor ?? null },
+    lead: {
+      name,
+      email,
+      phone,
+      form,
+      source: p.source ?? null,
+      visitor: p.visitor ?? null,
+      marketing: p.marketing === true,
+    },
   };
 }

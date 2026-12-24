@@ -471,6 +471,13 @@ Bucket `avatars`, policy לפי prefix: משתמש כותב רק תחת `{auth.u
 
 ---
 
+### מחיקת חשבון וניקוי יומי (20261224000003)
+
+- `request_account_deletion` / `cancel_account_deletion`: קובעים `deletion_requested_at` ו-`is_active` של הקורא בלבד (חריג מפורש ב-trigger השומר). ה-layout של `(app)` מפנה ל-`/account-deletion`.
+- `GET /api/cron/daily` (Vercel Cron, `vercel.json`, `Authorization: Bearer $CRON_SECRET`): מוחק תמונות ו-`auth.admin.deleteUser` לבקשות מעל 14 יום, ומריץ `purge_deleted_messages`.
+- `profiles` כבר לא תלוי ב-FK ל-`auth.users`; ה-trigger `on_auth_user_deleted` מאנונם או מוחק את הפרופיל, גם במחיקה ידנית מהדשבורד.
+- עמודות `terms_*`, `marketing_consent_at`, `deletion_requested_at`, `deleted_at` נכתבות רק דרך RPC. `phone` נערך ע"י בעליו, ואינו ב-`public_profiles`.
+
 ## 5. Realtime
 
 | Channel                         | תוכן                                                                                                                                               | הרשאה       |
@@ -711,6 +718,7 @@ SENTRY_AUTH_TOKEN
 SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID   # ל-Supabase CLI מקומי (supabase/.env), לא ל-Next
 SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET
 EARLY_ACCESS_STATS_PASSWORD     # server בלבד; הסיסמה של דשבורד ההרשמה המוקדמת (ריק = כבוי)
+CRON_SECRET                     # server בלבד; Vercel Cron שולח אותו ל-/api/cron/daily (ריק = כבוי)
 SIGNUP_OPEN                     # 0 = ההרשמה סגורה; אחרת (גם לא מוגדר) פתוחה (lib/auth/signup-gate.ts). שינוי דורש deploy
 ```
 
@@ -792,24 +800,26 @@ SIGNUP_OPEN                     # 0 = ההרשמה סגורה; אחרת (גם ל
 
 ### 12.4 RPCs
 
-| RPC                                                  | נגיש ל-                      | תפקיד                                                                                                                      |
-| ---------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `start_ai_run`                                       | **service_role בלבד**        | נעילה + placeholder, טרנזקציה אחת                                                                                          |
-| `accept_room_invitation`                             | authenticated                | נעילת חדר, תוקף, קיבולת                                                                                                    |
-| `decline_room_invitation` · `revoke_room_invitation` | authenticated                | מוזמן / מזמין                                                                                                              |
-| `get_pending_invitations`                            | authenticated                | מסונן לפי `expires_at`                                                                                                     |
-| `soft_delete_message`                                | authenticated                | הודעה עצמית, 5 דקות                                                                                                        |
-| `mark_room_read` · `get_unread_summary`              | authenticated                | unread                                                                                                                     |
-| `leave_room` · `remove_room_member`                  | authenticated                | עזיבה / הסרה ע"י owner. owner שעוזב — הבעלות עוברת לחבר הוותיק; אם לא נשאר אף אחד החדר נמחק (`{room_deleted, file_paths}`) |
-| `delete_room`                                        | authenticated                | owner בלבד: התראה לחברים, broadcast `room_deleted`, מחיקה (`{room_deleted, file_paths}`)                                   |
-| `touch_room_presence(room, leaving)`                 | authenticated                | "אני בתוך החדר": מסך החדר כל 45 שניות, ו-`sendBeacon` ביציאה. `room_members.last_in_room_at`, בתוקף 150 שניות              |
-| `set_room_status` · `update_room`                    | authenticated                | owner או אדמין                                                                                                             |
-| `admin_room_stats` · `admin_global_stats`            | authenticated (בודקות אדמין) | מספרים בלבד, בלי תוכן הודעות                                                                                               |
-| `admin_usage_stats(p_days)`                          | authenticated (בודקת אדמין)  | מסך "שימוש": סדרה יומית + מובילים, 1-365 ימים, ספירות בלבד (20261111000001)                                                |
-| `admin_usage_heatmap(p_days)`                        | authenticated (בודקת אדמין)  | פעולות לפי יום בשבוע × שעה (שעון ישראל), ספירות בלבד (20261114000001)                                                      |
-| `admin_user_details(p_user_id)`                      | authenticated (בודקת אדמין)  | פופאפ פרטי משתמש: פרופיל, מייל מ-`auth.users`, ספירות פעילות, קורסים, חדרים. בלי תוכן ובלי שותפי שיחה (20261114000002)     |
-| `admin_user_emails(p_user_ids)`                      | authenticated (בודקת אדמין)  | מיילים מ-`auth.users` לרשימת המשתמשים, עד 2000 מזהים לקריאה (20261114000003)                                               |
-| `complete_onboarding`                                | authenticated                | תשובות שאלון ההרשמה + רישום לקורסים + `onboarded_at`, טרנזקציה אחת (20261027000001)                                        |
+| RPC                                                                 | נגיש ל-                      | תפקיד                                                                                                                      |
+| ------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `start_ai_run`                                                      | **service_role בלבד**        | נעילה + placeholder, טרנזקציה אחת                                                                                          |
+| `accept_room_invitation`                                            | authenticated                | נעילת חדר, תוקף, קיבולת                                                                                                    |
+| `decline_room_invitation` · `revoke_room_invitation`                | authenticated                | מוזמן / מזמין                                                                                                              |
+| `get_pending_invitations`                                           | authenticated                | מסונן לפי `expires_at`                                                                                                     |
+| `soft_delete_message`                                               | authenticated                | הודעה עצמית, 5 דקות                                                                                                        |
+| `mark_room_read` · `get_unread_summary`                             | authenticated                | unread                                                                                                                     |
+| `leave_room` · `remove_room_member`                                 | authenticated                | עזיבה / הסרה ע"י owner. owner שעוזב — הבעלות עוברת לחבר הוותיק; אם לא נשאר אף אחד החדר נמחק (`{room_deleted, file_paths}`) |
+| `delete_room`                                                       | authenticated                | owner בלבד: התראה לחברים, broadcast `room_deleted`, מחיקה (`{room_deleted, file_paths}`)                                   |
+| `touch_room_presence(room, leaving)`                                | authenticated                | "אני בתוך החדר": מסך החדר כל 45 שניות, ו-`sendBeacon` ביציאה. `room_members.last_in_room_at`, בתוקף 150 שניות              |
+| `submit_report(type, id, reason, detail)`                           | authenticated                | דיווח; בודק שהמדווח רואה את היעד ומעתיק את ההודעה בשרת (`reports`)                                                         |
+| `admin_open_report` · `admin_handle_report` · `admin_log_user_view` | super_admin בלבד             | קריאת תוכן דיווח וטיפול; כל פעולה נרשמת ב-`admin_audit_log`                                                                |
+| `set_room_status` · `update_room`                                   | authenticated                | owner או אדמין                                                                                                             |
+| `admin_room_stats` · `admin_global_stats`                           | authenticated (בודקות אדמין) | מספרים בלבד, בלי תוכן הודעות                                                                                               |
+| `admin_usage_stats(p_days)`                                         | authenticated (בודקת אדמין)  | מסך "שימוש": סדרה יומית + מובילים, 1-365 ימים, ספירות בלבד (20261111000001)                                                |
+| `admin_usage_heatmap(p_days)`                                       | authenticated (בודקת אדמין)  | פעולות לפי יום בשבוע × שעה (שעון ישראל), ספירות בלבד (20261114000001)                                                      |
+| `admin_user_details(p_user_id)`                                     | authenticated (בודקת אדמין)  | פופאפ פרטי משתמש: פרופיל, מייל מ-`auth.users`, ספירות פעילות, קורסים, חדרים. בלי תוכן ובלי שותפי שיחה (20261114000002)     |
+| `admin_user_emails(p_user_ids)`                                     | authenticated (בודקת אדמין)  | מיילים מ-`auth.users` לרשימת המשתמשים, עד 2000 מזהים לקריאה (20261114000003)                                               |
+| `complete_onboarding`                                               | authenticated                | תשובות שאלון ההרשמה + רישום לקורסים + `onboarded_at`, טרנזקציה אחת (20261027000001)                                        |
 
 **אין UPDATE ישיר** למשתמשים על `rooms`, `room_members`, `room_invitations`, `messages`. כל שינוי עובר ב-RPC.
 
