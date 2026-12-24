@@ -1,0 +1,119 @@
+/* אזור "הזמן שלנו ללמוד ביחד מתקרב": כותרת, קריאה להרשמה ושעון חול תלת־ממדי.
+   אין כאן ספירה לאחור ואין תאריך: האנימציה היא לולאה אינסופית. */
+.hourglass {
+  position: relative; isolation: isolate; overflow: clip; text-align: center;
+  padding: clamp(56px, 9vw, 112px) 20px clamp(44px, 7vw, 88px);
+  background: linear-gradient(180deg, #f4fbfa 0%, #eef6ff 58%, #f8fbff 100%);
+}
+.hg-title {
+  font-family: Heebo, Rubik, sans-serif; font-weight: 900; color: var(--ink);
+  font-size: clamp(2.3rem, 6.4vw, 4.7rem); line-height: 1.12; letter-spacing: -.02em;
+  text-wrap: balance; max-width: 16ch; margin-inline: auto;
+}
+.hg-sub {
+  margin: clamp(14px, 2.4vw, 24px) auto 0; max-width: 34ch;
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem); font-weight: 500; line-height: 1.5; color: #46526e; text-wrap: balance;
+}
+.hg-hl {
+  position: relative; display: inline-block; font-weight: 800; white-space: nowrap;
+  background: linear-gradient(100deg, #0aa6cf, #14a58a 55%, #1faa5e);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+a.hg-hl { text-decoration: none; cursor: pointer; }
+a.hg-hl:hover::after { opacity: 1; height: .26em; }
+a.hg-hl:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; border-radius: 6px; }
+.hg-hl::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: -.12em; height: .2em; border-radius: 99px;
+  background: linear-gradient(100deg, #22d3ee, #4ade80); opacity: .85;
+  transform-origin: right center; transform: scaleX(1); transition: transform .9s var(--ease) .5s;
+}
+.hg-sub.reveal:not(.in) .hg-hl::after { transform: scaleX(0); }
+
+/* במה: שעון חול שטוח ומינימליסטי ב-SVG, עם אנימציית CSS אינסופית */
+.hg-stage {
+  position: relative; height: clamp(360px, 54vh, 520px); aspect-ratio: 3 / 4; max-width: calc(100vw - 40px);
+  margin: clamp(10px, 2.4vw, 26px) auto 0;
+}
+.hg-stage::before {
+  content: ""; position: absolute; inset: 8% -30% 6%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(34,211,238,.16), rgba(74,222,128,.07) 62%, transparent);
+}
+.hg-stage::after {
+  content: ""; position: absolute; left: 20%; right: 20%; bottom: 2%; height: 4%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(19,27,51,.22), transparent); filter: blur(4px);
+}
+.hg-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hg-bar { fill: #1b2750; }
+.hg-outline { fill: none; stroke: #131b33; stroke-width: 4.2; stroke-linejoin: round; }
+.hg-shine { stroke: #fff; stroke-width: 3.2; stroke-linecap: round; opacity: .55; }
+
+/* מחזור של 14 שניות: החול זורם, השעון מתהפך ומתחיל מחדש */
+.hg-flip { animation: hgFlip 14s linear infinite; transform-origin: 120px 165px; }
+.hg-top { animation: hgTop 14s linear infinite; }
+.hg-pile { animation: hgPile 14s linear infinite; }
+.hg-stream { animation: hgStream 14s linear infinite; }
+@keyframes hgFlip {
+  0%, 72% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+  86% { transform: rotate(180deg); animation-timing-function: step-end; }
+  89%, 100% { transform: rotate(0deg); }
+}
+@keyframes hgTop {
+  0.00% { transform: translateY(0.0px); opacity: 1; }
+  5.44% { transform: translateY(3.5px); opacity: 1; }
+  10.88% { transform: translateY(7.1px); opacity: 1; }
+  16.32% { transform: translateY(10.8px); opacity: 1; }
+  21.76% { transform: translateY(14.6px); opacity: 1; }
+  27.20% { transform: translateY(18.6px); opacity: 1; }
+  32.64% { transform: translateY(22.7px); opacity: 1; }
+  38.08% { transform: translateY(27.1px); opacity: 1; }
+  43.52% { transform: translateY(31.8px); opacity: 1; }
+  48.96% { transform: translateY(37.1px); opacity: 1; }
+  54.40% { transform: translateY(43.2px); opacity: 1; }
+  59.84% { transform: translateY(50.9px); opacity: 1; }
+  63.24% { transform: translateY(57.5px); opacity: 1; }
+  65.96% { transform: translateY(65.8px); opacity: 1; }
+  68.00% { transform: translateY(93.0px); opacity: 1; }
+  88.9% { transform: translateY(97.0px); opacity: 1; animation-timing-function: step-end; }
+  89% { transform: translateY(-16px); opacity: 0; }
+  94% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes hgPile {
+  0.00% { transform: translateY(68.0px); opacity: 1; }
+  5.44% { transform: translateY(63.3px); opacity: 1; }
+  10.88% { transform: translateY(58.7px); opacity: 1; }
+  16.32% { transform: translateY(54.0px); opacity: 1; }
+  21.76% { transform: translateY(49.2px); opacity: 1; }
+  27.20% { transform: translateY(44.4px); opacity: 1; }
+  32.64% { transform: translateY(39.5px); opacity: 1; }
+  38.08% { transform: translateY(34.4px); opacity: 1; }
+  43.52% { transform: translateY(29.2px); opacity: 1; }
+  48.96% { transform: translateY(23.6px); opacity: 1; }
+  54.40% { transform: translateY(17.8px); opacity: 1; }
+  59.84% { transform: translateY(11.4px); opacity: 1; }
+  63.24% { transform: translateY(7.0px); opacity: 1; }
+  65.96% { transform: translateY(3.1px); opacity: 1; }
+  68.00% { transform: translateY(0.0px); opacity: 1; }
+  86% { transform: translateY(0.0px); opacity: 1; }
+  89% { transform: translateY(0.0px); opacity: 0; animation-timing-function: step-end; }
+  89.01% { transform: translateY(68.0px); opacity: 1; }
+  100% { transform: translateY(68.0px); opacity: 1; }
+}
+@keyframes hgStream {
+  0% { opacity: 0; }
+  3% { opacity: 1; }
+  66% { opacity: 1; }
+  69%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hg-flip, .hg-top, .hg-pile, .hg-stream, .hg-shine, .hg-hilite { animation: none; }
+  .hg-top { transform: translateY(31.8px); }
+  .hg-pile { transform: translateY(29.2px); }
+}
+
+.hg-hilite { fill: #fff; opacity: .2; animation: hgLightHi 14s linear infinite; }
+.hg-shine { animation: hgLight 14s linear infinite; }
+/* הברקים הם אור קבוע, לכן הם נעלמים בזמן ההיפוך */
+@keyframes hgLight { 0%, 71% { opacity: .55; } 74%, 90% { opacity: 0; } 93%, 100% { opacity: .55; } }
+@keyframes hgLightHi { 0%, 71% { opacity: .2; } 74%, 90% { opacity: 0; } 93%, 100% { opacity: .2; } }

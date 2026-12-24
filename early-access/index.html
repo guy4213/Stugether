@@ -9,9 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@800;900&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/logo.png">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <link rel="stylesheet" href="effects.css?v=3">
-  <link rel="stylesheet" href="hero.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="effects.css?v=4">
+  <link rel="stylesheet" href="hero.css?v=11">
+  <link rel="stylesheet" href="hourglass.css?v=1">
 </head>
 <body>
   <a class="skip-link" href="#top">דילוג לתוכן הראשי</a>
@@ -40,18 +41,11 @@
         <div class="hero-copy">
           <h1>לומדים יחד עם<br>אנשים מהקורס</h1>
           <p>מוצאים שותפים ללמידה מתוך הקורס שלכם, מתחברים, פותחים חדר לימוד ומתקדמים ביחד. צריכים עזרה? תמיד יש לכם פרטנרים לחשיבה משותפת בחדר הלמידה וגם עוזר חכם לצידכם.</p>
-          <strong>חודשיים במתנה לנרשמים מוקדם</strong>
-          <form class="lead-form" id="lead-form" data-form="hero">
-            <input name="name" autocomplete="name" placeholder="שם מלא" aria-label="שם מלא" required>
-            <input name="email" type="email" autocomplete="email" placeholder="אימייל" aria-label="אימייל" required>
-            <input name="phone" type="tel" autocomplete="tel" placeholder="טלפון" aria-label="טלפון" pattern="[0-9+\(\) \-]{9,17}" title="מספר טלפון, לדוגמה 050-1234567" required>
-            <label class="consent"><input type="checkbox" name="consent" required><span>אני מסכים/ה ל<a href="https://www.stugether.net/terms" target="_blank" rel="noopener">תנאי השימוש<span class="sr-only"> (נפתח בלשונית חדשה)</span></a> ול<a href="https://www.stugether.net/privacy" target="_blank" rel="noopener">מדיניות הפרטיות<span class="sr-only"> (נפתח בלשונית חדשה)</span></a></span></label>
-            <label class="consent"><input type="checkbox" name="marketing"><span>אשמח לקבל עדכונים והטבות (לא חובה)</span></label>
-            <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <p class="form-error" role="alert" hidden></p>
-            <button class="btn btn-primary" type="submit">להרשמה מוקדמת</button>
-          </form>
-          <div class="lead-done" id="lead-done" role="status"></div>
+          <strong>חודשיים מתנה<br>לנרשמים מוקדם<small>(ללא צורך באמצעי תשלום)</small></strong>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://www.stugether.net/signup?early=1" target="_blank" rel="noopener" data-signup data-track="hero">קח אותי להרשמה מוקדמת<span class="sr-only"> (נפתח בלשונית חדשה)</span></a>
+            <button class="btn btn-ghost" data-goto="video">לפרטים נוספים</button>
+          </div>
         </div>
 
         <!-- קישוט בלבד, מוסתר מקוראי מסך -->
@@ -92,32 +86,46 @@
       </div>
     </section>
 
-    <section class="video" aria-label="סרטון על StuGether">
+    <section class="video" id="video" aria-label="סרטון על StuGether">
       <div class="video-frame">
         <button type="button" class="video-play" data-youtube="HtnWo5gkGOc" aria-label="הפעלת הסרטון">
-          <img src="https://i.ytimg.com/vi/HtnWo5gkGOc/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
+          <img src="assets/video.jpg" alt="" loading="lazy" width="480" height="360">
           <span aria-hidden="true"></span>
         </button>
       </div>
     </section>
 
-    <section class="cta" id="join">
+    <section class="hourglass" id="soon" aria-labelledby="soon-title">
       <span class="aura aura-a" aria-hidden="true"></span><span class="aura aura-b" aria-hidden="true"></span>
-      <span class="eyebrow">לנרשמים מוקדם</span>
-      <h2>חודשיים <u>במתנה</u></h2>
-      <p>חודשיים של גישה מלאה לכל תכני הפלטפורמה.</p>
-      <p class="muted">עולים לאוויר ב - 3.1.2027 בשעה 10:00</p>
-      <button class="btn btn-white" data-signup data-track="final">אני רוצה להירשם להרשמה מוקדמת ולקבל חודשיים מתנה <span aria-hidden="true">←</span></button>
-    </section>
-
-    <section class="countdown">
-      <span class="aura aura-a" aria-hidden="true"></span><span class="aura aura-b" aria-hidden="true"></span>
-      <h2>עולים לאוויר ב - 3.1.2027 בשעה 10:00</h2>
-      <div class="timer" role="timer">
-        <div><b id="cd-days">00</b><span>ימים</span></div>
-        <div><b id="cd-hours">00</b><span>שעות</span></div>
-        <div><b id="cd-minutes">00</b><span>דקות</span></div>
-        <div><b id="cd-seconds">00</b><span>שניות</span></div>
+      <h2 class="hg-title" id="soon-title">הזמן שלנו ללמוד ביחד מתקרב...</h2>
+      <p class="hg-sub">אל תפספסו את ההזדמנות להצטרף <a class="hg-hl" href="https://www.stugether.net/signup?early=1" target="_blank" rel="noopener" data-signup data-track="soon">להרשמה המוקדמת<span class="sr-only"> (נפתח בלשונית חדשה)</span></a>!</p>
+      <!-- קישוט בלבד: אנימציית SVG אינסופית, בלי ספירה ובלי תאריך -->
+      <div class="hg-stage" aria-hidden="true">
+        <svg class="hg-svg" viewBox="0 0 240 320" focusable="false">
+          <defs>
+            <linearGradient id="hgSand" gradientUnits="userSpaceOnUse" x1="0" y1="56" x2="0" y2="274">
+              <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#4ade80"/>
+            </linearGradient>
+            <path id="hgShape" d="M58 56 C58 128 114 138 114 165 C114 192 58 202 58 274 L182 274 C182 202 126 192 126 165 C126 138 182 128 182 56 Z"/>
+            <clipPath id="hgGlass"><use href="#hgShape"/></clipPath>
+            <clipPath id="hgUpper"><rect x="0" y="0" width="240" height="163"/></clipPath>
+            <clipPath id="hgLower"><rect x="0" y="162" width="240" height="160"/></clipPath>
+          </defs>
+          <g class="hg-flip">
+            <use href="#hgShape" fill="#fff" fill-opacity=".55"/>
+            <g clip-path="url(#hgGlass)">
+              <path class="hg-stream" d="M118.5 158 L121.5 158 L120.9 276 L119.1 276 Z" fill="url(#hgSand)"/>
+              <g clip-path="url(#hgUpper)"><rect class="hg-top" x="40" y="72" width="160" height="110" fill="url(#hgSand)"/></g>
+              <g clip-path="url(#hgLower)"><path class="hg-pile" d="M40 218 Q120 196 200 218 L200 310 L40 310 Z" fill="url(#hgSand)"/></g>
+            </g>
+            <use href="#hgShape" class="hg-outline"/>
+            <rect class="hg-bar" x="40" y="40" width="160" height="17" rx="8.5"/>
+            <rect class="hg-bar" x="40" y="273" width="160" height="17" rx="8.5"/>
+          </g>
+          <g clip-path="url(#hgGlass)"><path class="hg-shine" d="M72 76 C72 118 92 132 100 146 M72 214 C72 244 70 258 70 266" fill="none"/></g>
+          <rect class="hg-hilite" x="50" y="43" width="140" height="3" rx="1.5"/>
+          <rect class="hg-hilite" x="50" y="276" width="140" height="3" rx="1.5"/>
+        </svg>
       </div>
     </section>
 
@@ -222,27 +230,35 @@
       <span class="aura aura-a" aria-hidden="true"></span><span class="aura aura-b" aria-hidden="true"></span>
       <div class="faq-inner">
         <h2 class="title">רגע לפני שמצטרפים</h2>
-        <details>
+        <details data-faq="1">
           <summary>צריך להגיע עם מישהו?</summary>
           <p>לא. מוצאים את הקורס, רואים מי עוד לומד בו ופותחים יחד חדר לימוד.</p>
         </details>
-        <details>
+        <details data-faq="2">
           <summary>אפשר ללמוד לבד?</summary>
           <p>בהחלט! ב - StuGether אפשר ללמוד גם באופן עצמאי. אפשר להעלות תרגילים, מטלות וחומרי לימוד, לקבל הסברים, לפתור שאלות ולתרגל בעזרת StudMate – בכל זמן ובקצב שלך.</p>
         </details>
-        <details>
+        <details data-faq="3">
           <summary>מה עושה עוזר ה - AI?</summary>
           <p>נמצא בתוך חדר הלימוד. כשנתקעים אפשר לבקש ממנו רמז או הסבר על התרגיל.</p>
         </details>
-        <details>
-          <summary>מתי משיקים?</summary>
-          <p>עולים לאוויר ב - 3.1.2027 בשעה 10:00.</p>
-        </details>
-        <details>
+        <details data-faq="5">
           <summary>מה כוללים החודשיים במתנה?</summary>
           <p>חודשיים של גישה מלאה לכל תכני הפלטפורמה, לנרשמים מוקדם.</p>
         </details>
+        <details data-faq="6">
+          <summary>מה קורה לאחר ההטבה של החודשיים חינם?</summary>
+          <p>בתום תקופת ההטבה, המשך השימוש באתר יהיה בהתאם לרישום למסלולי המנוי שיוצעו באותה העת. <strong>לא</strong> יתבצע חיוב ללא הסכמה מפורשת.</p>
+        </details>
       </div>
+    </section>
+
+    <section class="cta" id="join">
+      <span class="aura aura-a" aria-hidden="true"></span><span class="aura aura-b" aria-hidden="true"></span>
+      <span class="eyebrow">לנרשמים מוקדם</span>
+      <h2>חודשיים <u>במתנה</u></h2>
+      <p>חודשיים של גישה מלאה לכל תכני הפלטפורמה.</p>
+      <a class="btn btn-white" href="https://www.stugether.net/signup?early=1" target="_blank" rel="noopener" data-signup data-track="final">אני רוצה להירשם להרשמה מוקדמת ולקבל חודשיים מתנה <span aria-hidden="true">←</span><span class="sr-only"> (נפתח בלשונית חדשה)</span></a>
     </section>
 
   </main>
@@ -258,34 +274,12 @@
       <nav dir="rtl" aria-label="קישורי מידע">
         <a href="accessibility.html">הצהרת נגישות</a>
         <a href="https://www.stugether.net/privacy">מדיניות פרטיות</a>
-        <a>תנאי שימוש</a>
+        <a href="https://www.stugether.net/terms">תנאי שימוש</a>
       </nav>
     </div>
   </footer>
 
-  <dialog id="signup" aria-labelledby="signup-title">
-    <button class="close" type="button" aria-label="סגירה">×</button>
-    <form id="signup-form" data-form="dialog">
-      <h2 id="signup-title">הרשמה מוקדמת</h2>
-      <p>חודשיים במתנה לנרשמים מוקדם.</p>
-      <label>שם מלא <input name="name" autocomplete="name" required></label>
-      <label>אימייל <input name="email" type="email" dir="ltr" autocomplete="email" required></label>
-      <label>טלפון <input name="phone" type="tel" dir="ltr" autocomplete="tel" pattern="[0-9+\(\) \-]{9,17}" title="מספר טלפון, לדוגמה 050-1234567" required></label>
-      <label class="consent"><input type="checkbox" name="consent" required><span>אני מסכים/ה ל<a href="https://www.stugether.net/terms" target="_blank" rel="noopener">תנאי השימוש<span class="sr-only"> (נפתח בלשונית חדשה)</span></a> ול<a href="https://www.stugether.net/privacy" target="_blank" rel="noopener">מדיניות הפרטיות<span class="sr-only"> (נפתח בלשונית חדשה)</span></a></span></label>
-      <label class="consent"><input type="checkbox" name="marketing"><span>אשמח לקבל עדכונים והטבות (לא חובה)</span></label>
-      <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p class="form-error" role="alert" hidden></p>
-      <button class="btn btn-primary" type="submit">להרשמה</button>
-    </form>
-    <div id="signup-done" role="status" hidden>
-      <h2 tabindex="-1">תודה רבה!</h2>
-      <p>נרשמת להרשמה המוקדמת וקבלת חודשיים מתנה לשימוש בפלטפורמה :)</p>
-      <p>בעלייה לאוויר ב - 3/1/2027 יום ראשון, בשעה 10:00 בבוקר, יישלח אלייך לינק עם קישור לאתר.</p>
-      <p><strong>למידה מוצלחת!</strong></p>
-    </div>
-  </dialog>
-
-  <script src="script.js?v=5"></script>
-  <script src="effects.js" defer></script>
+  <script src="script.js?v=6"></script>
+  <script src="effects.js?v=2" defer></script>
 </body>
 </html>

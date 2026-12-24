@@ -1,4 +1,4 @@
-// אפקטים חזותיים בלבד. הספירה לאחור והטופס נמצאים ב-script.js
+// אפקטים חזותיים בלבד. הטופס נמצא ב-script.js
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hero = document.querySelector('.hero');
@@ -28,7 +28,7 @@
         io.unobserve(target);
       });
     }, { threshold: 0.12 });
-    document.querySelectorAll('.title, .lead, .countdown h2, .timer > div, .steps li, .also, .split figure, .list li, .hub-tablet, .hub-bubble, .faq details, .cta > :not(.aura)')
+    document.querySelectorAll('.title, .lead, .hg-title, .hg-sub, .hg-stage, .steps li, .also, .split figure, .list li, .hub-tablet, .hub-bubble, .faq details, .cta > :not(.aura)')
       .forEach((el) => {
         const index = [...el.parentElement.children].indexOf(el);
         el.style.setProperty('--wait', `${Math.min(index, 3) * 0.08}s`);
@@ -69,7 +69,7 @@
       hero.style.setProperty('--my', 0);
     });
 
-    document.querySelectorAll('.timer > div, .steps li, .split figure').forEach((card) => {
+    document.querySelectorAll('.steps li, .split figure').forEach((card) => {
       card.classList.add('tilt');
       card.addEventListener('pointermove', (event) => {
         const box = card.getBoundingClientRect();

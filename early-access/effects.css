@@ -16,7 +16,7 @@
 .btn-white:hover { box-shadow: 0 20px 40px -14px rgba(47,211,192,.6); }
 
 /* ---------- עומק בשאר העמוד ---------- */
-.countdown, .how, .room, .progress, .faq, .cta { position: relative; isolation: isolate; overflow: clip; }
+.hourglass, .how, .room, .progress, .faq, .cta { position: relative; isolation: isolate; overflow: clip; }
 .aura {
   position: absolute; z-index: -1; width: 420px; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, var(--a, rgba(34,199,232,.2)), transparent);
@@ -25,9 +25,6 @@
 .aura-a { top: -80px; left: -140px; }
 .aura-b { bottom: -120px; right: -140px; --a: rgba(53,201,138,.18); }
 
-.countdown { background: linear-gradient(100deg, #e9faf6, #edf5ff); perspective: 900px; }
-.timer div { background: var(--glass); border-color: #fff; border-radius: 16px; box-shadow: var(--shadow); }
-.timer b { color: var(--ink); }
 
 .how { background: linear-gradient(#f4f7fc, #f1f8fb); }
 .steps { gap: 20px; border: 0; }
@@ -72,15 +69,9 @@ dialog input:focus { border-color: var(--turq); }
   .tilt { transform: none; }
 }
 
-/* אזור השאלות על רקע כחול כהה */
-.faq { background: linear-gradient(135deg, #1b2d4c, #1a2946 50%, #17233f); color: #fff; }
-.faq .aura { --a: rgba(34,199,232,.14); }
-.faq .aura-b { --a: rgba(53,201,138,.12); }
-.faq-inner details, .faq .title + details { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); box-shadow: 0 14px 30px -22px rgba(0,0,0,.7); }
-.faq-inner details:hover { background: rgba(255,255,255,.1); box-shadow: 0 20px 40px -22px rgba(0,0,0,.8); }
-.faq details p { color: #cdd8ee; }
-
 /* תיבת אישור תנאי שימוש בשני הטפסים */
 .consent { display: flex !important; align-items: center; gap: 10px; font-size: .92rem; font-weight: 500; line-height: 1.4; cursor: pointer; }
 .consent input { flex: none; width: 20px; height: 20px; margin: 0; padding: 0; cursor: pointer; accent-color: var(--turq); }
 .consent span { text-align: right; }
+
+details p strong { color: var(--ink); font-weight: 800; }

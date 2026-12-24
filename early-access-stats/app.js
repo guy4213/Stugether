@@ -22,7 +22,7 @@ const RANGES = [
 // Hebrew names for the codes the API returns.
 const LABELS = {
   device: { mobile: 'נייד', desktop: 'מחשב', tablet: 'טאבלט', '': 'לא ידוע' },
-  cta: { nav: 'הכפתור בתפריט העליון', hero: 'הכפתור הראשי למעלה (גרסה ישנה)', final: 'הכפתור "אני רוצה להירשם" למטה' },
+  cta: { nav: 'הכפתור בתפריט העליון', hero: 'הכפתור "קח אותי להרשמה מוקדמת" למעלה', soon: 'הקישור ליד שעון החול', final: 'הכפתור "אני רוצה להירשם" למטה' },
   form: { hero: 'הטופס בראש הדף', dialog: 'החלון מהכפתור התחתון', '': 'לא ידוע' },
   leadOk: { new: 'ליד חדש', existing: 'האימייל כבר היה ברשימה' },
   leadError: {
@@ -39,8 +39,9 @@ const LABELS = {
     1: 'צריך להגיע עם מישהו?',
     2: 'אפשר ללמוד לבד?',
     3: 'מה עושה עוזר ה-AI?',
-    4: 'מתי משיקים?',
+    4: 'מתי משיקים? (הוסרה מהדף)',
     5: 'מה כוללים החודשיים במתנה?',
+    6: 'מה קורה לאחר ההטבה?',
   },
   signupOk: {
     session: 'נרשמו ונכנסו מיד',
@@ -402,13 +403,15 @@ function funnelCard(data) {
     ['גללו לפחות חצי דף', f.scrolled_half],
     ['הגיעו לסוף הדף', f.reached_end],
     ['לחצו על כפתור ההרשמה למטה', f.cta],
-    ['התחילו למלא טופס', sumOf(eventsOf(data, 'lead_start'), 'visitors')],
-    ['השאירו פרטים', l.in_range],
+    ['הגיעו לדף ההרשמה באתר', f.signup_page],
+    ['נרשמו לאתר', f.signups],
+    ['התחילו למלא טופס (גרסה ישנה)', sumOf(eventsOf(data, 'lead_start'), 'visitors')],
+    ['השאירו פרטים (גרסה ישנה)', l.in_range],
   ];
   const base = f.visitors;
   return card(
-    'המסלול: מהכניסה ועד השארת הפרטים',
-    'כל שלב סופר מבקרים ייחודיים; האחוז הוא מתוך מי שנכנס לדף. מי שמילא את הטופס בראש הדף לא חייב ללחוץ על הכפתור למטה.',
+    'המסלול: מהכניסה ועד ההרשמה',
+    'כל שלב סופר מבקרים ייחודיים; האחוז הוא מתוך מי שנכנס לדף. אפשר להירשם גם מהכפתור למעלה, בלי ללחוץ על הכפתור למטה.',
     barList(
       steps.map(([label, value], i) => ({
         label,
@@ -531,7 +534,7 @@ function engagementCard(data) {
     label: mark === '100' ? 'עד הסוף' : `${mark}% מהדף`,
     value: visitorsFor(data, 'landing_scroll', mark),
   }));
-  const cta = ['nav', 'final'].map((detail) => {
+  const cta = ['nav', 'hero', 'soon', 'final'].map((detail) => {
     const row = data.events.find((e) => e.event === 'landing_cta' && e.detail === detail);
     return {
       label: LABELS.cta[detail],
@@ -556,7 +559,7 @@ function engagementCard(data) {
       scroll.map((s) => ({ ...s, display: share(s.value, visitors), tooltip: [['מבקרים', fmt(s.value)]] })),
       { max: visitors, meter: true },
     ),
-    el('h3', { text: 'לחיצות על כפתורי ההרשמה (פותחים את הטופס)' }),
+    el('h3', { text: 'לחיצות על כפתורי ההרשמה' }),
     barList(cta),
     el('h3', { text: 'הסרטון' }),
     barList([
