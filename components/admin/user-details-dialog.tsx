@@ -160,6 +160,15 @@ function UserDetails({ user }: { user: AdminUserDetailsView }) {
                   {user.email}
                 </a>
               )}
+              {user.phone && (
+                <a
+                  href={`tel:${user.phone}`}
+                  dir="ltr"
+                  className="hover:text-primary hover:underline"
+                >
+                  {user.phone}
+                </a>
+              )}
               {user.provider && <span>התחברות: {PROVIDERS[user.provider] ?? user.provider}</span>}
             </div>
           </DialogDescription>

@@ -148,6 +148,7 @@ export async function getUsageHeatmap(
 
 export interface AdminUserDetails {
   id: string;
+  phone?: string | null;
   full_name: string;
   avatar_url: string | null;
   bio: string | null;
@@ -201,7 +202,12 @@ export async function getUserDetails(
 ): Promise<AdminUserDetails | null> {
   const { data, error } = await client.rpc("admin_user_details", { p_user_id: userId });
   if (error) throw error;
-  return (data as AdminUserDetails | null) ?? null;
+  const details = (data as AdminUserDetails | null) ?? null;
+  if (!details) return null;
+  // RLS: only the owner and a super admin can read the full profile row.
+  const profile = await client.from("profiles").select("phone").eq("id", userId).maybeSingle();
+  if (profile.error) throw profile.error;
+  return { ...details, phone: (profile.data?.phone as string | null) ?? null };
 }
 
 // Wraps admin_user_emails(p_user_ids): auth.users emails for the users list.
@@ -236,7 +242,8 @@ export async function listAllUsers(
     role?: Profile["role"];
   } = {},
 ): Promise<Profile[]> {
-  let query = client.from("profiles").select("*");
+  // Placeholders of deleted accounts are not users any more.
+  let query = client.from("profiles").select("*").is("deleted_at", null);
   if (filters.search) query = query.ilike("full_name", `%${filters.search}%`);
   if (filters.institutionId) query = query.eq("institution_id", filters.institutionId);
   if (filters.departmentId) query = query.eq("department_id", filters.departmentId);

@@ -471,6 +471,13 @@ Bucket `avatars`, policy לפי prefix: משתמש כותב רק תחת `{auth.u
 
 ---
 
+### מחיקת חשבון וניקוי יומי (20261224000003)
+
+- `request_account_deletion` / `cancel_account_deletion`: קובעים `deletion_requested_at` ו-`is_active` של הקורא בלבד (חריג מפורש ב-trigger השומר). ה-layout של `(app)` מפנה ל-`/account-deletion`.
+- `GET /api/cron/daily` (Vercel Cron, `vercel.json`, `Authorization: Bearer $CRON_SECRET`): מוחק תמונות ו-`auth.admin.deleteUser` לבקשות מעל 14 יום, ומריץ `purge_deleted_messages`.
+- `profiles` כבר לא תלוי ב-FK ל-`auth.users`; ה-trigger `on_auth_user_deleted` מאנונם או מוחק את הפרופיל, גם במחיקה ידנית מהדשבורד.
+- עמודות `terms_*`, `marketing_consent_at`, `deletion_requested_at`, `deleted_at` נכתבות רק דרך RPC. `phone` נערך ע"י בעליו, ואינו ב-`public_profiles`.
+
 ## 5. Realtime
 
 | Channel                         | תוכן                                                                                                                                               | הרשאה       |
@@ -711,6 +718,7 @@ SENTRY_AUTH_TOKEN
 SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID   # ל-Supabase CLI מקומי (supabase/.env), לא ל-Next
 SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET
 EARLY_ACCESS_STATS_PASSWORD     # server בלבד; הסיסמה של דשבורד ההרשמה המוקדמת (ריק = כבוי)
+CRON_SECRET                     # server בלבד; Vercel Cron שולח אותו ל-/api/cron/daily (ריק = כבוי)
 SIGNUP_OPEN                     # 0 = ההרשמה סגורה; אחרת (גם לא מוגדר) פתוחה (lib/auth/signup-gate.ts). שינוי דורש deploy
 ```
 

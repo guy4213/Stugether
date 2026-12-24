@@ -4,8 +4,6 @@
 import { earlyAccessContext, type EarlyAccessContext } from "@/lib/auth/early-access";
 import type { ClientEvent, TrackPayload } from "@/lib/early-access/events";
 
-const VISITOR_KEY = "stugether-vid";
-
 function newVisitorId(): string {
   return typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
@@ -13,20 +11,19 @@ function newVisitorId(): string {
 }
 
 // The page's src/vid. A visit that didn't come through the landing page (no
-// ?vid=) gets an id kept in this browser's localStorage.
+// ?vid=) gets an id that lasts until the page is closed: nothing is stored on
+// the device.
+let pageVisitor: string | null = null;
+
 export function currentEarlyAccessContext(): EarlyAccessContext {
   const context = earlyAccessContext(new URLSearchParams(window.location.search));
   if (context.visitor) return context;
   try {
-    let visitor = localStorage.getItem(VISITOR_KEY);
-    if (!visitor) {
-      visitor = newVisitorId();
-      localStorage.setItem(VISITOR_KEY, visitor);
-    }
-    return { ...context, visitor };
-  } catch {
-    return context;
-  }
+    // The id earlier versions kept in localStorage.
+    localStorage.removeItem("stugether-vid");
+  } catch {}
+  pageVisitor ??= newVisitorId();
+  return { ...context, visitor: pageVisitor };
 }
 
 function referrerHost(): string | null {

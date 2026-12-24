@@ -15,6 +15,7 @@ import {
   STUDY_TIMES,
   STUDY_TRACKS,
 } from "@/lib/constants/profile-options";
+import { isValidPhone, normalizePhone } from "@/lib/early-access/lead";
 
 const CITY_VALUES = [...ISRAELI_CITIES] as [string, ...string[]];
 
@@ -33,6 +34,13 @@ const ProfileSchema = z.object({
   institutionId: optionalId,
   departmentId: optionalId,
   city: z.enum(CITY_VALUES).optional().or(z.literal("")),
+  // Empty clears it (students who joined before the field existed).
+  phone: z
+    .string()
+    .max(40)
+    .transform(normalizePhone)
+    .refine((v) => v === "" || isValidPhone(v), "מספר הטלפון לא תקין, לדוגמה 050-1234567")
+    .optional(),
   // An unset <Select> posts "" — treat as "not chosen", not as 0.
   studyYear: z.preprocess(
     (v) => (v === "" || v == null ? undefined : v),
@@ -84,6 +92,7 @@ export async function updateProfile(
       hobbies: parsed.data.hobbies,
       studyTimes: parsed.data.studyTimes,
       learningStyles: parsed.data.learningStyles,
+      phone: parsed.data.phone === undefined ? undefined : parsed.data.phone || null,
     });
   } catch {
     return { ok: false, error: "שמירת הפרופיל נכשלה. נסו שוב" };

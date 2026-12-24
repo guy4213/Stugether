@@ -16,6 +16,7 @@ import { FriendsCard } from "@/components/friends/friends-card";
 import { courseTheme } from "@/lib/ui/course-theme";
 import { getMyBlockedUsers } from "@/lib/blocks/queries";
 import { BlockedUsersCard } from "@/components/blocks/blocked-users-card";
+import { DeleteAccountDialog } from "@/components/account/delete-account-dialog";
 
 export const metadata: Metadata = { title: "הגדרות פרופיל" };
 
@@ -169,6 +170,8 @@ export default async function ProfilePage() {
               התנתקות
             </button>
           </form>
+
+          <DeleteAccountDialog />
         </aside>
       </div>
     </main>

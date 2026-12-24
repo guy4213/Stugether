@@ -18,6 +18,9 @@ export async function completeOnboarding(
     studyTimes: StudyTime[];
     learningStyles: LearningStyle[];
     courseIds: string[];
+    phone: string;
+    marketing: boolean;
+    termsVersion: string;
   },
 ): Promise<number> {
   const { data, error } = await client.rpc("complete_onboarding", {
@@ -31,6 +34,9 @@ export async function completeOnboarding(
     p_study_times: input.studyTimes,
     p_learning_styles: input.learningStyles,
     p_course_ids: input.courseIds,
+    p_phone: input.phone,
+    p_marketing: input.marketing,
+    p_terms_version: input.termsVersion,
   });
   if (error) throw error;
   return Number(data);

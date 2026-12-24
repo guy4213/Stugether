@@ -12,6 +12,8 @@ import {
   ONBOARDING_TRACKS,
   STUDY_TIMES,
 } from "@/lib/constants/profile-options";
+import { isValidPhone, normalizePhone } from "@/lib/early-access/lead";
+import { TERMS_VERSION } from "@/lib/legal/terms";
 
 // z.guid(), not z.uuid(): the seed IDs don't carry RFC version bits (see
 // lib/profile/actions.ts).
@@ -32,6 +34,8 @@ const OnboardingSchema = z.object({
     .length(MAX_LEARNING_STYLES)
     .refine((a) => new Set(a).size === a.length),
   courseIds: z.array(z.guid()).min(1, "יש לבחור לפחות קורס אחד").max(30),
+  phone: z.string().max(40).transform(normalizePhone).refine(isValidPhone),
+  marketing: z.boolean(),
 });
 
 // Plain shapes: the wizard's state as it is; the schema does the checking.
@@ -46,6 +50,8 @@ export interface OnboardingInput {
   studyTimes: string[];
   learningStyles: string[];
   courseIds: string[];
+  phone: string;
+  marketing: boolean;
 }
 export type OnboardingResult =
   { ok: true; enrolled: number } | { ok: false; error: string; alreadyOnboarded?: boolean };
@@ -67,7 +73,12 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
   const supabase = await createClient();
   let enrolled: number;
   try {
-    enrolled = await completeOnboardingRpc(supabase, parsed.data);
+    // Finishing the wizard accepts the terms (the button says so), for email
+    // and Google signups alike.
+    enrolled = await completeOnboardingRpc(supabase, {
+      ...parsed.data,
+      termsVersion: TERMS_VERSION,
+    });
   } catch (err) {
     const code = err instanceof Object && "message" in err ? String(err.message) : "";
     return {

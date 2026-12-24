@@ -24,21 +24,16 @@ const SITE = ['localhost', '127.0.0.1'].includes(location.hostname)
   ? `http://${location.hostname}:3000`
   : 'https://www.stugether.net';
 
-// מעקב אנונימי: בלי עוגיות ובלי פרטים אישיים. מזהה מבקר אקראי ב-localStorage,
+// מעקב אנונימי: בלי עוגיות, בלי פרטים אישיים ובלי שמירה במכשיר. מזהה אקראי לטעינת הדף,
 // והמקור מהקישור (?src=qr בקוד ה-QR, או ?utm_source=).
 const visit = (() => {
   const params = new URLSearchParams(location.search);
   const clean = (value) => (value && /^[A-Za-z0-9._-]{1,64}$/.test(value) ? value : null);
-  let visitor = null;
-  try {
-    visitor = localStorage.getItem('stugether-vid');
-    if (!visitor) {
-      visitor = crypto.randomUUID
-        ? crypto.randomUUID()
-        : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
-      localStorage.setItem('stugether-vid', visitor);
-    }
-  } catch {}
+  // המזהה שגרסאות קודמות שמרו
+  try { localStorage.removeItem('stugether-vid'); } catch {}
+  const visitor = crypto.randomUUID
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
   let referrer = null;
   try {
     const host = document.referrer && new URL(document.referrer).hostname;
@@ -95,6 +90,7 @@ async function sendLead(form) {
     email: data.get('email'),
     phone: data.get('phone'),
     consent: data.get('consent') === 'on',
+    marketing: data.get('marketing') === 'on',
     hp: data.get('hp') || '',
     form: form.dataset.form,
     visitor: visit.visitor,

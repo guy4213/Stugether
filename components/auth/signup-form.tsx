@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PRIVACY_PATH } from "@/lib/legal/privacy";
+import { TERMS_PATH } from "@/lib/legal/terms";
+import { PrivacyNotice } from "@/components/legal/privacy-notice";
 import { FormError } from "@/components/ui/form-error";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AuthShell } from "@/components/auth/auth-shell";
@@ -124,7 +126,16 @@ export function SignupForm() {
             className="mt-0.5"
           />
           <span className="text-muted-foreground">
-            אני מאשר/ת את תנאי השימוש ואת{" "}
+            אני מאשר/ת את{" "}
+            <Link
+              href={TERMS_PATH}
+              target="_blank"
+              className="font-medium text-primary underline underline-offset-2"
+            >
+              תנאי השימוש
+              <span className="sr-only"> (נפתח בלשונית חדשה)</span>
+            </Link>{" "}
+            ואת{" "}
             <Link
               href={PRIVACY_PATH}
               target="_blank"
@@ -135,6 +146,7 @@ export function SignupForm() {
             </Link>
           </span>
         </label>
+        <PrivacyNotice context="signup" />
         <FormError id="signup-error" message={error?.message ?? null} />
         <Button
           type="submit"
@@ -149,7 +161,16 @@ export function SignupForm() {
       <AuthDivider />
       <GoogleButton />
       <p className="mt-3 text-center text-xs text-muted-foreground">
-        בהמשך עם Google את/ה מאשר/ת את תנאי השימוש ואת{" "}
+        בהמשך עם Google את/ה מאשר/ת את{" "}
+        <Link
+          href={TERMS_PATH}
+          target="_blank"
+          className="font-medium text-primary underline underline-offset-2"
+        >
+          תנאי השימוש
+          <span className="sr-only"> (נפתח בלשונית חדשה)</span>
+        </Link>{" "}
+        ואת{" "}
         <Link
           href={PRIVACY_PATH}
           target="_blank"
