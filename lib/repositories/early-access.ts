@@ -116,6 +116,7 @@ export interface EarlyAccessLeadInput {
   source: string | null;
   visitor: string | null;
   device: "mobile" | "tablet" | "desktop" | null;
+  marketing: boolean;
 }
 
 // submit_early_access_lead: service_role only (the admin client), called by
@@ -135,6 +136,7 @@ export async function submitEarlyAccessLead(
     p_source: input.source,
     p_visitor: input.visitor,
     p_device: input.device,
+    p_marketing: input.marketing,
   });
   if (error) throw error;
   return data as "new" | "existing";

@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useRef, useState, useTransition } fro
 import { ChevronDownIcon, SearchIcon, SendIcon, SparklesIcon } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "cn";
+import { PrivacyNotice } from "@/components/legal/privacy-notice";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { DELETE_WINDOW_MS, MessageBubble } from "@/components/rooms/message-bubble";
@@ -537,6 +538,7 @@ export function ChatPanel({
                 <SendIcon className="size-3.5 rtl:-scale-x-100" />
               </Button>
             </div>
+            {aiAvailable && <PrivacyNotice context="ai" className="mt-2 text-center text-[11px]" />}
           </>
         ) : (
           <p className="text-center text-sm text-muted-foreground">{readOnlyReason}</p>

@@ -6,6 +6,8 @@ import { cn } from "cn";
 import { NotificationRow } from "@/components/notifications/notification-row";
 import { NotificationPreferences } from "@/components/notifications/notification-preferences";
 import { MarkAllReadButton } from "@/components/notifications/mark-all-read-button";
+import { MarketingConsent } from "@/components/notifications/marketing-consent";
+import { getCachedOwnProfile } from "@/lib/app/cached";
 import { getCurrentUser } from "@/lib/auth/session";
 import {
   NOTIFICATION_CATEGORIES,
@@ -37,7 +39,10 @@ export default async function NotificationsPage({
   if (!user) redirect("/login");
 
   const category = parseNotificationCategory((await searchParams).category);
-  const data = await getNotificationsData(user.id, category);
+  const [data, profile] = await Promise.all([
+    getNotificationsData(user.id, category),
+    getCachedOwnProfile(user.id),
+  ]);
   const weekMax = Math.max(1, ...Object.values(data.week.byCategory));
 
   const timeLabel = (groupIndex: string, iso: string) =>
@@ -146,6 +151,7 @@ export default async function NotificationsPage({
         </div>
 
         <NotificationPreferences preferences={data.preferences} />
+        <MarketingConsent consent={!!profile?.marketing_consent_at} />
       </aside>
     </main>
   );

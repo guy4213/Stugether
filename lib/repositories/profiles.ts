@@ -22,6 +22,10 @@ export interface Profile {
   learning_styles: LearningStyle[];
   /** The onboarding wizard was completed (null = send the student there). */
   onboarded_at: string | null;
+  /** Never exposed to other students (not in public_profiles). */
+  phone: string | null;
+  marketing_consent_at: string | null;
+  deletion_requested_at: string | null;
   role: "student" | "super_admin";
   is_active: boolean;
   last_seen_at: string | null;
@@ -76,6 +80,7 @@ export async function updateOwnProfile(
     hobbies?: string[];
     studyTimes?: StudyTime[];
     learningStyles?: LearningStyle[];
+    phone?: string | null;
   },
 ): Promise<Profile> {
   const patch: Record<string, unknown> = {};
@@ -91,6 +96,8 @@ export async function updateOwnProfile(
   if (input.hobbies !== undefined) patch.hobbies = input.hobbies;
   if (input.studyTimes !== undefined) patch.study_times = input.studyTimes;
   if (input.learningStyles !== undefined) patch.learning_styles = input.learningStyles;
+
+  if (input.phone !== undefined) patch.phone = input.phone;
 
   const { data, error } = await client
     .from("profiles")
