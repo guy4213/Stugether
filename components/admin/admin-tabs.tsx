@@ -11,9 +11,10 @@ const TABS = [
   { href: "/admin/catalog", label: "קטלוג" },
   { href: "/admin/rooms", label: "חדרים" },
   { href: "/admin/ai", label: "עוזר AI" },
+  { href: "/admin/reports", label: "דיווחים" },
 ];
 
-export function AdminTabs() {
+export function AdminTabs({ openReports = 0 }: { openReports?: number }) {
   const pathname = usePathname();
   return (
     <nav
@@ -34,6 +35,12 @@ export function AdminTabs() {
             )}
           >
             {tab.label}
+            {tab.href === "/admin/reports" && openReports > 0 && (
+              <span className="ms-1.5 rounded-full bg-rose-ink px-1.5 text-xs font-bold text-white">
+                {openReports}
+                <span className="sr-only"> פתוחים</span>
+              </span>
+            )}
           </Link>
         );
       })}

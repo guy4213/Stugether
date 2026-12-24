@@ -15,6 +15,7 @@ import {
   ArrowRightIcon,
   CheckCheckIcon,
   CheckIcon,
+  FlagIcon,
   InfoIcon,
   SearchIcon,
   SendIcon,
@@ -27,6 +28,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { LastSeen } from "@/components/ui/last-seen";
 import { BlockButton } from "@/components/blocks/block-button";
+import { ReportDialog } from "@/components/reports/report-dialog";
 import { ChatSearch, type ChatSearchHit } from "@/components/chat/chat-search";
 import { CHAT_BACKDROP } from "@/components/messages/messages-window";
 import { PartnerPanel } from "@/components/messages/partner-panel";
@@ -586,6 +588,22 @@ export function DirectChat({
                             >
                               {isDeleted ? "ההודעה נמחקה" : message.content}
                             </div>
+                            {!group.own && !isDeleted && (
+                              <ReportDialog
+                                targetType="direct_message"
+                                targetId={message.id}
+                                trigger={
+                                  <button
+                                    type="button"
+                                    aria-label="דיווח על ההודעה"
+                                    title="דיווח"
+                                    className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity outline-none group-hover/msg:opacity-100 hover:bg-white hover:text-destructive focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-primary-line pointer-coarse:opacity-100"
+                                  >
+                                    <FlagIcon className="size-3.5" aria-hidden />
+                                  </button>
+                                }
+                              />
+                            )}
                           </div>
                         );
                       })}
