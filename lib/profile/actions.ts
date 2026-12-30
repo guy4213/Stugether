@@ -119,8 +119,8 @@ export async function updateAvatarPath(avatarPath: string): Promise<ProfileFormS
 }
 
 // "מתביישים? אפשר גם אווטאר": one of the ready-made avatars instead of a photo
-// (client QA 11.2026). Only the 12 bundled paths are accepted — the DB CHECK
-// (20261112000002_preset_avatars.sql) enforces the same.
+// (client QA 11.2026). Only the bundled paths are accepted — the DB CHECK
+// (20261230000002_preset_avatars_v2.sql) enforces the same.
 export async function choosePresetAvatar(n: number): Promise<ProfileFormState> {
   if (!Number.isInteger(n) || n < 1 || n > PRESET_AVATAR_COUNT) {
     return { ok: false, error: "אווטאר לא קיים" };

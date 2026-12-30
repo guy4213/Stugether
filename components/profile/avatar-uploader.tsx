@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { cn } from "cn";
 import { uploadAvatar, getAvatarUrl } from "@/lib/storage";
 import { choosePresetAvatar, updateAvatarPath } from "@/lib/profile/actions";
-import { PRESET_AVATAR_PATHS, defaultAvatarFor } from "@/lib/avatars/presets";
+import { PRESET_AVATAR_PATHS, currentPresetPath, defaultAvatarFor } from "@/lib/avatars/presets";
 
 // The file input is addressable by id so other controls (the completion
 // card's "העלאת תמונה") can open it with <label htmlFor>.
@@ -128,7 +128,7 @@ export function AvatarUploader({
       </legend>
       <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
         {PRESET_AVATAR_PATHS.map((path, i) => {
-          const selected = current === path;
+          const selected = !!current && currentPresetPath(current) === path;
           return (
             <button
               key={path}
@@ -142,7 +142,7 @@ export function AvatarUploader({
                 selected ? "border-primary" : "border-transparent",
               )}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- bundled SVG */}
+              {/* eslint-disable-next-line @next/next/no-img-element -- bundled image */}
               <img src={getAvatarUrl(path)} alt="" className="size-full" />
               {selected && (
                 <span className="absolute inset-x-0 bottom-0 flex justify-center bg-primary/85 py-px text-white">

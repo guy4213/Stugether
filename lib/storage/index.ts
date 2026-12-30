@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
-import { PRESET_AVATAR_PREFIX } from "@/lib/avatars/presets";
+import { PRESET_AVATAR_PREFIX, currentPresetPath } from "@/lib/avatars/presets";
 
 // The only module allowed to touch Supabase Storage.
 const AVATARS_BUCKET = "avatars";
@@ -91,7 +91,7 @@ export async function getRoomFileUrl(path: string): Promise<string> {
 
 export function getAvatarUrl(path: string): string {
   // Ready-made avatars ship with the app too (public/avatars/presets).
-  if (path.startsWith(PRESET_AVATAR_PREFIX)) return `/avatars/${path}`;
+  if (path.startsWith(PRESET_AVATAR_PREFIX)) return `/avatars/${currentPresetPath(path)}`;
   const supabase = createClient();
   return supabase.storage.from(AVATARS_BUCKET).getPublicUrl(path).data.publicUrl;
 }
