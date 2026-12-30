@@ -27,6 +27,7 @@ import { getCatalogForInstitution, getDepartmentCourses } from "@/lib/catalog/qu
 import type { DepartmentCourse } from "@/lib/catalog/queries";
 import { completeOnboarding } from "@/lib/onboarding/actions";
 import type { OnboardingData } from "@/lib/onboarding/queries";
+import { finishEarlyAccess } from "@/lib/auth/session-actions";
 import type { Department, Faculty } from "@/lib/repositories/catalog";
 import type { LearningStyle, StudyTime, StudyTrack } from "@/lib/constants/profile-options";
 
@@ -497,7 +498,15 @@ export function OnboardingWizard({
           </div>
         </div>
       </main>
-      <EarlyAccessThanks open={thanksOpen} onDone={() => setThanksOpen(false)} />
+      <EarlyAccessThanks
+        open={thanksOpen}
+        onDone={() => {
+          setThanksOpen(false);
+          // Early-access accounts wait for the launch: "סיום" signs out
+          // (after the launch it goes on to the dashboard).
+          void finishEarlyAccess();
+        }}
+      />
     </div>
   );
 }
