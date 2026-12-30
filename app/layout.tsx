@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Rubik } from "next/font/google";
+import { MetaPixel } from "@/components/analytics/meta-pixel";
 import { DirectionProvider } from "@/components/ui/direction";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -39,6 +40,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             mobileOffset={{ bottom: "calc(76px + env(safe-area-inset-bottom))" }}
           />
         </DirectionProvider>
+        {/* Meta Pixel: PageView on every page (lib/analytics/meta-pixel.ts). */}
+        <MetaPixel />
       </body>
     </html>
   );

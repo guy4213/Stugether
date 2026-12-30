@@ -32,6 +32,19 @@
     dd { margin: 0; }
     footer { font-size: .9rem; color: var(--muted); }
   </style>
+  <!-- Meta Pixel (spec: "StuGether Meta Pixel and Events Spec"). Only on stugether.net hosts. -->
+  <script>
+  if (/(^|\.)stugether\.net$/.test(location.hostname)) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '2756007871539415');
+  fbq('track', 'PageView');
+  }
+  </script>
+  <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=2756007871539415&amp;ev=PageView&amp;noscript=1"></noscript>
 </head>
 <body>
   <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>

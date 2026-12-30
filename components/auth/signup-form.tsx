@@ -17,6 +17,7 @@ import { AuthDivider, GoogleButton } from "@/components/auth/google-button";
 import { isEarlyAccess } from "@/lib/auth/early-access";
 import { currentEarlyAccessContext, trackEarlyAccess } from "@/lib/early-access/track-client";
 import { signUpAndCheckSession } from "@/lib/auth/signup-actions";
+import { trackStartRegistration } from "@/lib/analytics/meta-pixel";
 
 // /signup?early=1 — from the early-access landing page.
 function isEarlyAccessPage(): boolean {
@@ -95,6 +96,7 @@ export function SignupForm() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onFocus={() => trackStartRegistration("email")}
             required
             className="h-11"
           />
@@ -107,6 +109,7 @@ export function SignupForm() {
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            onFocus={() => trackStartRegistration("email")}
             required
             minLength={8}
             className="h-11"
@@ -159,7 +162,7 @@ export function SignupForm() {
       </form>
 
       <AuthDivider />
-      <GoogleButton />
+      <GoogleButton signup />
       <p className="mt-3 text-center text-xs text-muted-foreground">
         בהמשך עם Google את/ה מאשר/ת את{" "}
         <Link

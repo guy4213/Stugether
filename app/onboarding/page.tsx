@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { SignupConversion } from "@/components/analytics/signup-conversion";
 import { OnboardingClient } from "@/components/onboarding/onboarding-client";
 import { EARLY_ACCESS_PARAM } from "@/lib/auth/early-access";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -25,5 +26,11 @@ export default async function OnboardingPage({
 
   const early = (await searchParams)[EARLY_ACCESS_PARAM] === "1" || !!user.earlyAccess;
 
-  return <OnboardingClient userId={user.id} data={data} earlyAccess={early} />;
+  // Every new account starts here: the Meta Pixel conversion fires once.
+  return (
+    <>
+      <SignupConversion />
+      <OnboardingClient userId={user.id} data={data} earlyAccess={early} />
+    </>
+  );
 }

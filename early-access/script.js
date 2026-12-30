@@ -48,8 +48,28 @@ document.querySelectorAll('[data-signup]').forEach((link) => {
   url.searchParams.set('early', '1');
   if (visit.source) url.searchParams.set('src', visit.source);
   if (visit.visitor) url.searchParams.set('vid', visit.visitor);
+  // מקור המודעה (utm_* ו-fbclid של מטא) עובר להרשמה, כדי שיישמר על המשתמש החדש
+  const params = new URLSearchParams(location.search);
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach((key) => {
+    const value = params.get(key);
+    if (value) url.searchParams.set(key, value.slice(0, 500));
+  });
   link.href = url.href;
 });
+
+// Meta Pixel: ViewContent פעם אחת, כשלפחות חצי מאזור ההרשמה (#join) על המסך
+(() => {
+  const join = document.getElementById('join');
+  if (!join || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting) return;
+    observer.disconnect();
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', 'ViewContent', { content_name: 'signup_section' });
+    }
+  }, { threshold: 0.5 });
+  observer.observe(join);
+})();
 
 // נגן יוטיוב נטען רק כשלוחצים על התמונה
 document.querySelectorAll('[data-youtube]').forEach((button) => {
