@@ -64,15 +64,19 @@ function aiThread(messages: Message[]): Message[] {
   );
 }
 
-// Quick prompts for the tutor (Figma "פעולות מהירות"). They still go through
-// the regular route, so the AI rules (guide, don't solve) apply.
+// Quick prompts for the tutor (Figma "פעולות מהירות"). They go through the
+// regular route; how far the tutor goes is up to the admin's system prompt.
+// "הראה דרך + פתרון" asks for the full worked solution (CR 29.12.2026).
 function quickActions(exerciseTitle: string | null) {
   const ex = exerciseTitle ? ` "${exerciseTitle}"` : "";
   return [
     { label: "סכם", text: "סכם בקצרה את מה שדיברנו עליו עד עכשיו" },
     { label: "שאלה", text: `שאל אותנו שאלה שתבדוק אם הבנו את התרגיל${ex}` },
     { label: "רמז", text: `תן לנו רמז קטן לכיוון הפתרון של התרגיל${ex}` },
-    { label: "פתרון והסבר", text: `הסבר לנו צעד אחר צעד איך ניגשים לתרגיל${ex}` },
+    {
+      label: "הראה דרך + פתרון",
+      text: `פתור את התרגיל${ex} במלואו: הראה את הדרך צעד אחר צעד, הסבר כל שלב, וסיים בתשובה הסופית`,
+    },
   ];
 }
 

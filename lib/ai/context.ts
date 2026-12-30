@@ -131,9 +131,7 @@ export async function buildRoomAiContext(roomId: string): Promise<RoomAiContext>
     );
   }
   const exerciseNote = exercise
-    ? `\n\nהתרגיל שמוצג כרגע בחדר — "${exercise.title}":\n` +
-      exerciseParts.join("\n") +
-      "\nזכור: מנחים ומסבירים, לא מוסרים פתרון מלא למטלה מוערכת."
+    ? `\n\nהתרגיל שמוצג כרגע בחדר — "${exercise.title}":\n` + exerciseParts.join("\n")
     : "";
 
   const systemPrompt =
