@@ -12,3 +12,6 @@ early-access
 
 # Early-access stats dashboard: a static site, deployed as its own Vercel project
 early-access-stats
+
+# Third-party files copied verbatim (accessibility toolbar)
+public/vendor

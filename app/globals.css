@@ -363,3 +363,18 @@
     display: none;
   }
 }
+
+/* Accessibility toolbar button (public/vendor/accessibility): smaller, brand
+   blue, and mid-height on the left (end) edge: clear of the phone tab bar, the
+   room's message box, and the side of a field where Hebrew text starts. */
+body {
+  --_access-icon-width: 44px;
+  --_access-icon-height: 44px;
+  --_access-icon-font: 30px / 44px "Material Icons";
+  --_access-icon-bg: #2563eb;
+  --_access-icon-right: auto;
+  --_access-icon-left: 8px;
+  --_access-icon-top: calc(50% - 22px);
+  --_access-icon-bottom: auto;
+  --_access-icon-border-radius: 12px;
+}

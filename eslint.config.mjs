@@ -26,7 +26,8 @@ const eslintConfig = defineConfig([
   },
   prettier,
   // early-access/ and early-access-stats/: the static early-access landing page
-  // and its stats dashboard (each its own Vercel project).
+  // and its stats dashboard (each its own Vercel project). public/vendor/:
+  // third-party files copied verbatim.
   globalIgnores([
     ".next/**",
     "out/**",
@@ -35,6 +36,8 @@ const eslintConfig = defineConfig([
     "supabase/.temp/**",
     "early-access/**",
     "early-access-stats/**",
+    // Third-party bundles served as-is (accessibility toolbar).
+    "public/vendor/**",
   ]),
 ]);
 

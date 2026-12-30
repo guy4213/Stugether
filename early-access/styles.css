@@ -184,3 +184,14 @@ main:focus { outline: none; }
 .motion-toggle:hover { background: rgba(10,20,40,.9); }
 .motion-paused .hero *, .motion-paused .hero *::before, .motion-paused .hero *::after { animation: none !important; }
 .motion-paused .hourglass * { animation-play-state: paused !important; }
+
+/* Accessibility toolbar button (vendor/accessibility): smaller, brand blue. */
+body {
+  --_access-icon-width: 48px;
+  --_access-icon-height: 48px;
+  --_access-icon-font: 32px / 48px "Material Icons";
+  --_access-icon-bg: #2563eb;
+  --_access-icon-right: 12px;
+  --_access-icon-bottom: calc(16px + env(safe-area-inset-bottom));
+  --_access-icon-border-radius: 14px;
+}

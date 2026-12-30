@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Rubik } from "next/font/google";
+import Script from "next/script";
 import { MetaPixel } from "@/components/analytics/meta-pixel";
 import { DirectionProvider } from "@/components/ui/direction";
 import { Toaster } from "@/components/ui/sonner";
@@ -21,6 +22,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="he" dir="rtl" className={`${rubik.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        {/* Accessibility toolbar, self-hosted (public/vendor/accessibility). */}
+        <Script src="/vendor/accessibility/init.js" strategy="afterInteractive" />
         {/* Radix reads direction from context, not from the html attribute. */}
         <DirectionProvider dir="rtl">
           <a
