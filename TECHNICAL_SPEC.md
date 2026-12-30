@@ -608,7 +608,7 @@ export const maxDuration = 60
 
 ### 6.6 Streaming
 
-**מומש: placeholder + UPDATE סופי.**
+**מומש: placeholder + UPDATE סופי, ומ-30.12.2026 גם UPDATE-ים של התקדמות.** בזמן ש-Gemini כותב, `lib/ai/run.ts` כותב לשורת ה-placeholder את הטקסט שנצבר, לכל היותר פעם ב-600ms (עדכון אחד בכל רגע, תמיד הטקסט האחרון, רק כל עוד `status='streaming'`), כך שהתשובה נבנית מול הסטודנטים דרך אותו postgres_changes UPDATE. ה-UPDATE הסופי מחכה לעדכון האחרון. בלי שינוי בסכמה ובקליינט (הבועה כבר מציגה טקסט של הודעה ב-`streaming`). ההקשר נבנה במקביל: שם הקורס, קובץ התרגיל וההודעות האחרונות בבת אחת.
 
 1. שורת ה-placeholder כבר קיימת מ-`start_ai_run` → כולם רואים "העוזר כותב…" דרך postgres_changes
 2. השרת צובר את ה-stream מ-Gemini דרך callback **`onChunk`** — כרגע no-op

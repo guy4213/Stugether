@@ -84,12 +84,31 @@ export async function buildRoomAiContext(roomId: string): Promise<RoomAiContext>
   if (settingsResult.error) throw settingsResult.error;
   if (!room) throw new Error(`AI_CONTEXT_ROOM_NOT_FOUND: ${roomId}`);
 
-  const { data: courseRow, error: courseError } = await admin
-    .from("courses")
-    .select("name")
-    .eq("id", room.course_id)
-    .maybeSingle();
-  if (courseError) throw courseError;
+  // The exercise on the room's board (Change Request 30.10.2026): the newest
+  // one. Its text goes into the system prompt; its file (image / PDF) is
+  // downloaded and sent to Gemini inline, so the AI reads the exercise itself
+  // and not only its name. If the download fails the AI is told the file is
+  // unavailable and asks the students to type the question.
+  // The course name, the file and the recent messages are independent: one
+  // round trip instead of three in a row.
+  const exercise = exercises.at(-1);
+  const contextLimit = parseEnvInt("AI_CONTEXT_MESSAGES", DEFAULT_CONTEXT_MESSAGES);
+  const [courseResult, exerciseFile, recentMessages] = await Promise.all([
+    admin.from("courses").select("name").eq("id", room.course_id).maybeSingle(),
+    exercise?.file_path && exercise.file_type
+      ? downloadRoomFileBase64(exercise.file_path).then(
+          (data): GeminiInlineFile => ({ mimeType: exercise.file_type!, data }),
+          (err: unknown) => {
+            Sentry.captureException(err, { extra: { room_id: roomId, exercise_id: exercise.id } });
+            console.error(`[ai] exercise file download failed room=${roomId}: ${String(err)}`);
+            return null;
+          },
+        )
+      : Promise.resolve(null),
+    listRoomMessages(admin, roomId, { limit: contextLimit }),
+  ]);
+  if (courseResult.error) throw courseResult.error;
+  const courseRow = courseResult.data;
 
   // participant_names: active members only. Name lookup for message
   // attribution below uses ALL members (including ones who left) so a past
@@ -101,25 +120,6 @@ export async function buildRoomAiContext(roomId: string): Promise<RoomAiContext>
     .join(", ");
 
   const nameByUserId = new Map(allMembers.map((m) => [m.user_id, m.profile?.full_name ?? "משתתף"]));
-
-  // The exercise on the room's board (Change Request 30.10.2026): the newest
-  // one. Its text goes into the system prompt; its file (image / PDF) is
-  // downloaded and sent to Gemini inline, so the AI reads the exercise itself
-  // and not only its name. If the download fails the AI is told the file is
-  // unavailable and asks the students to type the question.
-  const exercise = exercises.at(-1);
-  let exerciseFile: GeminiInlineFile | null = null;
-  if (exercise?.file_path && exercise.file_type) {
-    try {
-      exerciseFile = {
-        mimeType: exercise.file_type,
-        data: await downloadRoomFileBase64(exercise.file_path),
-      };
-    } catch (err) {
-      Sentry.captureException(err, { extra: { room_id: roomId, exercise_id: exercise.id } });
-      console.error(`[ai] exercise file download failed room=${roomId}: ${String(err)}`);
-    }
-  }
 
   const exerciseParts: string[] = [];
   if (exercise?.content) exerciseParts.push(exercise.content.slice(0, MAX_EXERCISE_CHARS));
@@ -143,14 +143,12 @@ export async function buildRoomAiContext(roomId: string): Promise<RoomAiContext>
     exerciseNote +
     MATH_FORMAT_NOTE;
 
-  const contextLimit = parseEnvInt("AI_CONTEXT_MESSAGES", DEFAULT_CONTEXT_MESSAGES);
   const maxInputTokens = parseEnvInt("AI_MAX_INPUT_TOKENS", DEFAULT_MAX_INPUT_TOKENS);
 
   // listRoomMessages is newest-first. The admin client bypasses RLS (which is
   // what normally hides soft-deleted rows from everyone but the sender), so
   // deleted rows and empty/in-progress ('streaming') placeholders are
   // filtered out explicitly here.
-  const recentMessages = await listRoomMessages(admin, roomId, { limit: contextLimit });
   const liveMessages = recentMessages.filter(
     (m) => m.deleted_at === null && m.content.trim().length > 0,
   );

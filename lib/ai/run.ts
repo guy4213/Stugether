@@ -14,6 +14,10 @@ import { streamGeminiCompletion } from "@/lib/ai/gemini";
 const DEFAULT_USER_RATE_LIMIT_PER_HOUR = 30; // AI_RATE_LIMIT_USER_PER_HOUR
 const DEFAULT_ROOM_RATE_LIMIT_PER_HOUR = 60; // AI_RATE_LIMIT_ROOM_PER_HOUR
 const DEFAULT_MAX_OUTPUT_TOKENS = 1024; // AI_MAX_OUTPUT_TOKENS — short chat replies (TECHNICAL_SPEC §6.8: "ענה קצר")
+// While Gemini writes, the placeholder row gets the text so far at most this
+// often; members see it grow through the same postgres_changes UPDATE that
+// delivers the final answer (TECHNICAL_SPEC §6.6).
+const PROGRESS_INTERVAL_MS = 600;
 
 export type AiStatus = "disabled" | "rate_limited" | "busy" | "started";
 
@@ -86,27 +90,55 @@ async function runAiTurn(
   const admin = createAdminClient();
   let accumulatedText = "";
 
-  try {
-    await admin
-      .from("ai_runs")
-      .update({ status: "running", started_at: new Date().toISOString() })
-      .eq("id", runId);
+  // Live progress: one UPDATE in flight at a time, the latest text wins. The
+  // row stays 'streaming', so a progress write that lands late can never undo
+  // the final 'complete' one (that waits for it, below).
+  let lastProgressAt = 0;
+  let progressWrite: Promise<void> = Promise.resolve();
+  let progressPending = false;
+  const writeProgress = () => {
+    if (progressPending) return;
+    progressPending = true;
+    progressWrite = progressWrite.then(async () => {
+      progressPending = false;
+      lastProgressAt = Date.now();
+      try {
+        const { error } = await admin
+          .from("messages")
+          .update({ content: accumulatedText })
+          .eq("id", placeholderMessageId)
+          .eq("status", "streaming");
+        if (error) throw error;
+      } catch (err) {
+        // Progress is cosmetic: the final UPDATE still lands.
+        console.error(`[ai] progress update failed run=${runId}: ${errorMessageOf(err)}`);
+      }
+    });
+  };
 
-    const { turns, contextMessageCount } = await buildRoomAiContext(roomId);
+  try {
+    const [, { turns, contextMessageCount }] = await Promise.all([
+      admin
+        .from("ai_runs")
+        .update({ status: "running", started_at: new Date().toISOString() })
+        .eq("id", runId),
+      buildRoomAiContext(roomId),
+    ]);
     const maxOutputTokens = parseEnvInt("AI_MAX_OUTPUT_TOKENS", DEFAULT_MAX_OUTPUT_TOKENS);
 
     const result = await streamGeminiCompletion(turns, {
-      // Intentional no-op hook today (TECHNICAL_SPEC §6.6) — nothing
-      // subscribes to per-chunk text yet. Tracked independently of the
-      // function's own return value so a partial answer survives even if
-      // the call throws mid-stream.
+      // Tracked independently of the function's own return value so a
+      // partial answer survives even if the call throws mid-stream, and
+      // written to the placeholder as it grows (live typing).
       onChunk: (chunk) => {
         accumulatedText += chunk;
+        if (Date.now() - lastProgressAt >= PROGRESS_INTERVAL_MS) writeProgress();
       },
       maxOutputTokens,
     });
 
     const finalText = result.text.length > 0 ? result.text : accumulatedText;
+    await progressWrite;
 
     const { error: messageError } = await admin
       .from("messages")
@@ -133,6 +165,7 @@ async function runAiTurn(
       `[ai] run failed room=${roomId} run=${runId} code=${errorCodeOf(err)}: ${errorMessageOf(err)}`,
     );
 
+    await progressWrite.catch(() => {});
     const failureContent =
       accumulatedText.trim().length > 0
         ? `${accumulatedText} (נקטע)`
