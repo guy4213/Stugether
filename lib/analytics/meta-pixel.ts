@@ -1,8 +1,7 @@
 // Meta Pixel (CR 30.12.2026; "StuGether Meta Pixel and Events Spec", Upline
-// Digital). Four events, in funnel order:
+// Digital). Three events, in funnel order (ViewContent dropped 31.12.2026):
 //   PageView              every page load and client-side route change
 //                         (components/analytics/meta-pixel.tsx)
-//   ViewContent           the landing page's #join section (early-access/)
 //   StartRegistration     first focus on a signup field or "המשך עם Google"
 //   CompleteRegistration  a NEW account, once (claim_signup_conversion)
 // Never on /login, a button click alone or a thank-you page.
@@ -39,9 +38,9 @@ export function trackPageView(): void {
 }
 
 // --- Ad source (spec §2) -----------------------------------------------------
-// Ad links carry utm_* and Meta adds fbclid. The first visit that has any of
-// them keeps them in localStorage; the conversion claim saves them on the new
-// account (profiles.utm_*, fbclid, landing_at).
+// Ad links carry utm_* and Meta adds fbclid. Each visit that has any of them
+// replaces the set in localStorage (last touch, 31.12.2026); the conversion
+// claim saves it on the new account (profiles.utm_*, fbclid, landing_at).
 
 const ATTRIBUTION_KEY = "sg_attribution";
 const ATTRIBUTION_KEYS = [
@@ -58,8 +57,9 @@ export type Attribution = Partial<Record<(typeof ATTRIBUTION_KEYS)[number] | "la
 export function captureAttribution(): void {
   try {
     const params = new URLSearchParams(window.location.search);
+    // Last touch: a visit with new ad parameters replaces the stored set
+    // (whole, not merged, so an old utm_* never sits beside a new fbclid).
     if (!ATTRIBUTION_KEYS.some((k) => params.get(k))) return;
-    if (localStorage.getItem(ATTRIBUTION_KEY)) return;
     const a: Attribution = {};
     for (const k of ATTRIBUTION_KEYS) {
       const v = params.get(k);

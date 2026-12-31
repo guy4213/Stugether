@@ -57,20 +57,6 @@ document.querySelectorAll('[data-signup]').forEach((link) => {
   link.href = url.href;
 });
 
-// Meta Pixel: ViewContent פעם אחת, כשלפחות חצי מאזור ההרשמה (#join) על המסך
-(() => {
-  const join = document.getElementById('join');
-  if (!join || !('IntersectionObserver' in window)) return;
-  const observer = new IntersectionObserver((entries) => {
-    if (!entries[0].isIntersecting) return;
-    observer.disconnect();
-    if (typeof window.fbq === 'function') {
-      window.fbq('track', 'ViewContent', { content_name: 'signup_section' });
-    }
-  }, { threshold: 0.5 });
-  observer.observe(join);
-})();
-
 // נגן יוטיוב נטען רק כשלוחצים על התמונה
 document.querySelectorAll('[data-youtube]').forEach((button) => {
   button.addEventListener('click', () => {
